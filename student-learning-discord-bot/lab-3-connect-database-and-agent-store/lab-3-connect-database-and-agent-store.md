@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Connect the bot to Autonomous Database. Create a non-`ADMIN` user for the workshop, set up its agent and memory tables, then load the bundled LiveLabs catalog for semantic search. The optional `*_USER` settings can point to separate accounts, but this lab uses one user for all three features.
+Connect the bot to Autonomous Database. Set up its agent and memory tables, then load the bundled LiveLabs catalog for semantic search. The optional `*_USER` settings can point to separate accounts, but this lab uses one user for all three features. Task 1 uses `ADMIN` to install the schema objects and load examples; Task 3 configures the database credentials used by the bot.
 
 Estimated Time: 35 minutes.
 
@@ -25,7 +25,7 @@ In this lab, you will:
 
 ## Task 1: Create the Agent Profile Table and Load Examples
 
-1. In OCI Database Actions, connect as the workshop user you created in Task 1. Open **SQL Actions > SQL Worksheet**.
+1. In OCI Database Actions, connect as `ADMIN`. Open **SQL Actions > SQL Worksheet**.
 
 2. Download [setup-all-tables.sql](https://c4u02.objectstorage.us-ashburn-1.oci.customer-oci.com/p/9DEArLjsgbKXuJgQtSG95E8hMXRFtxgHR8jiHbqz4HgyVYXVnSo0SC_s-zq5CJA3/n/c4u02/b/hosted-files/o/setup-all-tables.sql). In the worksheet, open the downloaded file and select **Run Script**. 
 
@@ -46,9 +46,13 @@ In this lab, you will:
     </copy>
     ```
 
-2. Edit `/home/opc/hackathon-bot/.env`. Enter the database and wallet credentials.
+2. Edit `/home/opc/hackathon-bot/.env`. Enter the database and wallet credentials from these sources:
 
---to-do: explicar de donde es cada valor 
+    - `ADB_USER`: the database schema user that owns the bot's agent and memory tables. The bot uses this same account for `/db`, agent profiles, and personal memory. If Task 1 installed the tables in `ADMIN`, use `ADMIN`; if you use a dedicated bot schema, install or grant the required tables to that schema first.
+    - `ADB_PASSWORD`: the password for `ADB_USER`. Use the `ADMIN` password from Lab 1 only when `ADB_USER=ADMIN`; otherwise use the password set for the dedicated bot database user.
+    - `ADB_CONNECT_STRING`: the low service alias found in `wallet/tnsnames.ora` in Task 3, Step 1. Copy the alias before the `=` sign, without quotes or an equals sign.
+    - `ADB_WALLET_DIR`: the directory where Lab 2 extracted the wallet on Compute.
+    - `ADB_WALLET_PASSWORD`: the password you chose when downloading the instance wallet in Lab 1. This is separate from the database user password.
 
     ```text
     <copy>
@@ -60,7 +64,7 @@ In this lab, you will:
     </copy>
     ```
 
-3. Protect `.env`, then run deployment preflight. It checks required variables, permissions, wallet files, ADB, agent storage, and the LiveLabs database connection without printing secret values.
+3. Protect `.env`, then run the deployment preflight. It checks required variables, private file permissions, wallet files and alias, a wallet-backed ADB connection, and the agent and memory tables. It does not print credential values or change database data.
 
     ```sh
     <copy>
