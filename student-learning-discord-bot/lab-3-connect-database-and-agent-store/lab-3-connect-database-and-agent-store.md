@@ -78,7 +78,7 @@ In this lab, you will:
 
 1. Start the bot temporarily and leave it running for these checks.
 
---to-do: mostrar que comandos ejecuta este paso
+--to-do: mostrar que ejecuta este paso (cli)
     ```sh
     <copy>
     npm start
