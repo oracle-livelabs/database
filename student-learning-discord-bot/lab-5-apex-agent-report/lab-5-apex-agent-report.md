@@ -106,5 +106,5 @@ In this lab, you will:
 ## Acknowledgements
 
 - Authors: Cyrce Salinas Rojas and Ilan Gómez Guerrero
-- Last Updated: Ilan Gómez Guerrero, November 2026
+- Last Updated: Cyrce Salinas Rojas, November 2026
 - Learn More: [Create Oracle APEX Workspaces in Autonomous AI Database](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/apex-create-workspace.html), [Access Oracle APEX Administration Services](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/apex-access-admin-services.html), [Create a page in App Builder](https://docs.oracle.com/en/database/oracle/apex/24.2/htmdb/creating-pages.html)

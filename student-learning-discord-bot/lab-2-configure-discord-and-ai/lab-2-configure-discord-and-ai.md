@@ -81,8 +81,6 @@ In this lab, you will:
 
     - **Scopes:** `applications.commands`, `bot`
     - **Permissions:** **View Channels**, **Send Messages**, **Read Message History**, **Attach Files**
---to-do: esta lista de permisos ni imagen no coincide con los permisos otorgados en - Review the authorization page. It should request **View Channels**, **Send Messages**, **Read Message History**, and **Attach Files** only. If you see another permission, close the dialog and remove it from the **Installation** settings. Save the change, then reopen the install link., necesitas volver a tomar la foto y actualizar la lista de permisos. No adjuntes el permiso ban members!
-
 
     Then select **Save Changes**.
 
@@ -107,10 +105,6 @@ In this lab, you will:
         ![Select the private Discord server and continue](./images/lab-2-14-select-discord-server.png)
 
     - Review the authorization page. It should request **View Channels**, **Send Messages**, **Read Message History**, and **Attach Files** only. If you see another permission, close the dialog and remove it from the **Installation** settings. Save the change, then reopen the install link.
-
-        ![Review the requested bot permissions before authorization](./images/lab-2-15-authorize-bot-permissions.png)
-
-    --to-do: esta fotografia incluye el permiso ban members que no deberia. volver a tomarla
 
     - When the permissions match Step 8, select **Authorize**, complete the verification prompt, and confirm that the bot appears in the server member list.
 

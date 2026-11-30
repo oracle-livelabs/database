@@ -58,7 +58,7 @@ In this lab, you will:
 
     ![Open the security list attached to the subnet](./images/lab-1-09-open-security-list.png)
 
-8. Add an **Ingress Rule** for SSH from your administrator workstation. Use your current public IP with a `/32` mask. Do not use `0.0.0.0/0` for SSH.
+8. Add an **Ingress Rule** for SSH from your administrator workstation. Use your current public IP with a `/32` mask.
 
     ![Review ingress rules on the subnet security list](./images/lab-1-10-ingress-rules.png)
 
@@ -70,9 +70,7 @@ In this lab, you will:
     | Destination port range | `22` |
     | Description | `SSH from administrator workstation` |
 
-    This rule lets you administer the host. Discord does not use SSH. The screenshot shows an existing SSH rule from `0.0.0.0/0`; delete it, then add the `/32` rule above. TCP `80` and `443` may remain public for Nginx and Certbot. Keep port `3000` closed to the internet.
-
-    In Task 4, add these web rules:
+    Add these web rules:
 
     | Resource | Ingress rule | Purpose |
     | --- | --- | --- |
@@ -99,9 +97,33 @@ In this lab, you will:
 
 ## Task 2: Install Node.js and Host Tools
 
---to-do: estaria bien agregar la extension de vs code que desarrollamos para facilitarle al usuario el uso de la vm
+1. Connect to the Compute host using either option below. Both use the private key and reserved public IP from Task 1. After connecting, run the remaining commands in the remote terminal.
 
-1. On your workstation, open a terminal. Use the private key you downloaded in Task 1 and the instance reserved public IP. Replace both placeholders with the actual file name and IP. Keep the key private.
+    **Option A: VS Code Remote - SSH (optional)**
+
+    1. In VS Code, install Microsoft's [Remote - SSH extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) if it is not already installed.
+
+        ![Microsoft Remote - SSH extension in the Visual Studio Code Marketplace](./images/lab-1-29-remote-ssh-marketplace.png)
+
+    2. Open the **Extensions** view and confirm **Remote - SSH** is installed. Then select **Remote Explorer** in the Activity Bar.
+
+        ![Remote - SSH installed and Remote Explorer available in the Activity Bar](./images/lab-1-30-remote-ssh-installed.png)
+
+    3. In **Remote Explorer**, select **New Remote** (the plus icon). Enter the SSH command below, replacing the private-key path and reserved public IP with the values from Task 1. Use the path syntax for your operating system.
+
+        ![New Remote control in the Remote Explorer panel](./images/lab-1-31-remote-explorer-new-host.png)
+
+        ```bash
+        <copy>
+        ssh -i ~/Downloads/YOUR_PRIVATE_KEY opc@YOUR_RESERVED_PUBLIC_IP
+        </copy>
+        ```
+
+    4. Save the connection in your user SSH configuration file, normally `~/.ssh/config`. In **Remote Explorer**, select the saved host under **SSH**. On the first connection, choose **Linux** if prompted and verify the host fingerprint for the instance before connecting.
+
+    5. In the connected VS Code window, select **Terminal > New Terminal** and confirm the prompt identifies the remote `opc` account. Later, select the saved host in **Remote Explorer** to reconnect without re-entering the command.
+
+    **Option B: Laptop terminal (macOS or Linux)**
 
     ```sh
     <copy>
@@ -110,29 +132,29 @@ In this lab, you will:
     </copy>
     ```
 
-    If you saved the key elsewhere, use its actual path. After the SSH command succeeds, verify that your prompt identifies the `opc` account on the Compute host.
+    If you saved the key elsewhere, use its actual path. After connecting, verify that your prompt identifies the `opc` account on the Compute host.
 
-2. From the SSH session, update Oracle Linux and install Nano and the ZIP utility.
+2. Install Nano and the ZIP utility.
 
     ```sh
     <copy>
-    sudo dnf update -y
     sudo dnf install -y nano unzip
     </copy>
     ```
 
-3. Install the system Node.js 24 module. Use the system executable for the bot service.
+3. Install the system Node.js 24 module.
 
     ```sh
     <copy>
     sudo dnf module reset -y nodejs
     sudo dnf module install -y nodejs:24
-    /usr/bin/node --version
-    /usr/bin/npm --version
+    node --version
+    npm --version
+    command -v node
     </copy>
     ```
 
-    Confirm that Node reports version 24. Do not install Node through NVM for this systemd service; the guide uses `/usr/bin/node`.
+    Confirm that Node reports version 24. Record the absolute path printed by `command -v node`; Lab 4's systemd `ExecStart` must use this path. Do not install Node through NVM because its path may not be available to the systemd service.
 
 ## Task 3: Create Autonomous Database and Download the Wallet
 
@@ -149,7 +171,7 @@ From the Cloud Dashboard, select the navigation menu icon in the upper left-hand
     1. Workload Type: Transaction Processing
     2. Always Free: Toggle ON
     3. Choose database version: 26ai
-    4. Admin Password: enter a SecretPassw0rd password for ADMIN.
+    4. Admin Password: enter a Strong password for ADMIN.
 
     ![Select the Transaction Processing workload for Autonomous AI Database](./images/lab-1-15-select-autonomous-db-workload.png)
 
@@ -400,10 +422,12 @@ From the Cloud Dashboard, select the navigation menu icon in the upper left-hand
     systemctl reload nginx
     EOF
     sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
-    sudo /snap/bin/certbot renew --dry-run
+    sudo /snap/bin/certbot renew --dry-run --no-random-sleep-on-renew
     sudo snap services certbot
     </copy>
     ```
+
+    Certbot may add a randomized delay to non-interactive renewal runs. The option above skips that delay for this dry run; the enabled timer continues to handle scheduled renewals.
 
     ![Test Certbot renewal and confirm the renewal timer](./images/lab-1-25-test-certbot-renewal.png)
 
@@ -417,6 +441,7 @@ From the Cloud Dashboard, select the navigation menu icon in the upper left-hand
     <copy>
     node --version
     npm --version
+    command -v node
     sudo systemctl is-active nginx
     sudo nginx -t
     test -r /home/opc/hackathon-bot/wallet/tnsnames.ora
@@ -424,7 +449,7 @@ From the Cloud Dashboard, select the navigation menu icon in the upper left-hand
     </copy>
     ```
 
-    Confirm Node.js reports version 24, Nginx is active, and its configuration test succeeds. The wallet file checks return silently when both files are readable.
+    Confirm Node.js reports version 24, Nginx is active, and its configuration test succeeds. Record the path printed by `command -v node`; Lab 4's `ExecStart` must use it. The wallet file checks return silently when both files are readable.
 
     ![Verify Node.js, npm, Nginx, and wallet files on the Compute host](./images/lab-1-26-check-host-foundation.png)
 
@@ -436,7 +461,7 @@ From the Cloud Dashboard, select the navigation menu icon in the upper left-hand
     </copy>
     ```
 
-    Expect a `502` until Lab 2 starts the bot. A TLS result of `0` confirms the certificate.
+    Before Lab 2 starts the bot, expect HTTP `502`: Nginx is responding, but its local bot service is not running yet. A TLS result of `0` confirms that certificate validation succeeded.
 
 3. Continue to Lab 2. After the bot starts on port 3000, Nginx will proxy requests to it.
 

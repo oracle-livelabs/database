@@ -53,13 +53,23 @@ In this lab, you will:
 
 ## Task 2: Inspect the Service and Nginx
 
-1. Display the generated unit. Confirm that the information displayed is correct.
+1. Display the generated unit. Confirm that its `ExecStart` command uses the absolute Node.js path recorded in Lab 1.
 
     ```sh
     <copy>
     sudo systemctl cat discord-example.service
     sudo systemctl is-active discord-example.service
     sudo systemctl is-enabled discord-example.service
+    </copy>
+    ```
+
+    If the executable path in `ExecStart` differs from the path recorded in Lab 1, edit the unit with `sudo systemctl edit --full discord-example.service`. Change only the Node.js executable path and keep the remaining command arguments. Then reload systemd and restart the service:
+
+    ```sh
+    <copy>
+    sudo systemctl daemon-reload
+    sudo systemctl restart discord-example.service
+    sudo systemctl is-active discord-example.service
     </copy>
     ```
 
