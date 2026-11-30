@@ -32,6 +32,8 @@ In this lab, you will:
     </copy>
     ```
 
+    The Lab 5 package must include `hackathon-bot/scripts/workshop-agent-report.sql`. If it is missing, use the updated workshop package before continuing to Lab 5.
+
 2. Extract the package into `/home/opc`. Because the ZIP already contains the `hackathon-bot/` folder, this places the files directly in `/home/opc/hackathon-bot` and preserves the wallet directory from Lab 1. Install production dependencies and create a private environment file.
 
     ```sh
@@ -118,9 +120,9 @@ In this lab, you will:
 
     ```text
     <copy>
-    APP_ID=
-    DISCORD_TOKEN=
-    PUBLIC_KEY=
+    APP_ID=...
+    DISCORD_TOKEN=...
+    PUBLIC_KEY=...
     PORT=3000
     </copy>
     ```
@@ -175,11 +177,11 @@ In this lab, you will:
     </copy>
     ```
 
-11. Add the OpenRouter settings. Replace `YOUR_OPENROUTER_API_KEY` with the key copied in Step 9. Keep the key on the same line as the variable name and do not add spaces around `=`.
+11. Add the OpenRouter settings. Replace `YOUR_OPENROUTER_API_KEY` with the key copied in Step 9.
 
     ```text
     <copy>
-    OPENROUTER_API_KEY=YOUR_OPENROUTER_API_KEY
+    YOUR_OPENROUTER_API_KEY=...
     </copy>
     ```
 
@@ -191,8 +193,6 @@ In this lab, you will:
     stat -c '%a %U %n' /home/opc/hackathon-bot/.env
     </copy>
     ```
-
-    Expect mode `600` and owner `opc`.
 
 ## Task 4: Register Commands and Start the Bot
 
@@ -242,10 +242,6 @@ In this lab, you will:
 7. Run `/ask` in the test server with a short learning question. Confirm that the bot replies.
 
 8. Stop the foreground process with `Ctrl+C`. Lab 4 will run the bot under systemd.
-
-## Data Handling Checkpoint
-
-The bot sends prompts to OpenRouter. In Lab 3, it can also save non-sensitive preferences as private notes in Autonomous Database and use them as context for later replies in that same channel. Use the `/memory` command to review or delete your notes. Do not use private information in this workshop. Server replies are visible to channel members, and uploaded files are processed for the current request rather than stored permanently by the bot.
 
 ## Acknowledgements
 

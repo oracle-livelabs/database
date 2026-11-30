@@ -149,8 +149,7 @@ From the Cloud Dashboard, select the navigation menu icon in the upper left-hand
     1. Workload Type: Transaction Processing
     2. Always Free: Toggle ON
     3. Choose database version: 26ai
-    4. Admin Password: enter a SecretPassw0rd password for ADMIN Click Create.
-    5. Choose Transactional Proccessing
+    4. Admin Password: enter a SecretPassw0rd password for ADMIN.
 
     ![Select the Transaction Processing workload for Autonomous AI Database](./images/lab-1-15-select-autonomous-db-workload.png)
 
@@ -175,20 +174,18 @@ From the Cloud Dashboard, select the navigation menu icon in the upper left-hand
     </copy>
     ```
 
-5. On Compute, extract the wallet into the protected directory. Keep the wallet ZIP in the bot directory. Restrict access to its owner.
+5. On Compute, extract the wallet into a private directory and restrict access to the ZIP and extracted files to their owner. Save the wallet password in your password manager.
 
     ```sh
     <copy>
     chmod 600 /home/opc/hackathon-bot/wallet.zip
+    install -d -m 700 /home/opc/hackathon-bot/wallet
     unzip -o /home/opc/hackathon-bot/wallet.zip \
       -d /home/opc/hackathon-bot/wallet
     chmod 700 /home/opc/hackathon-bot/wallet
     chmod 600 /home/opc/hackathon-bot/wallet/*
-    ls -l /home/opc/hackathon-bot/wallet
     </copy>
     ```
-
-6. Confirm that the wallet contains `tnsnames.ora` and `ewallet.pem`. Save the wallet password in your password manager. Do not put the wallet or its password in the Object Storage package.
 
 ## Task 4: Configure HTTPS with Nginx and Certbot
 

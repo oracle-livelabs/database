@@ -212,12 +212,12 @@ In this lab, you will:
 
 2. In Discord, open `/agent`, browse agents, and search for `demo-help-desk` again. Confirm it appears as **Community** after the restart. This checks that the bot can reload the Lab 3 database profile.
 
-3. In Database Actions, connected as the workshop user, run this query to confirm that the six example profiles intended for the Lab 5 APEX report remain in the table:
+3. In Database Actions, connect as `ADMIN` and run this query to confirm that the six example profiles intended for the Lab 5 APEX report remain in `ADMIN.AGENT_PROFILES`:
 
     ```sql
     <copy>
     SELECT name, preset, language
-    FROM agent_profiles
+    FROM admin.agent_profiles
     WHERE owner_user_id = 'WORKSHOP_DEMO'
     ORDER BY name;
     </copy>
