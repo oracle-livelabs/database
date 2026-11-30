@@ -47,8 +47,6 @@ In this lab, you will:
     </copy>
     ```
 
-    Keep the original `.env.sample` unchanged. Keep `.env` on your compute.
-
 ## Task 2: Create and Install a Discord Application
 
 1. Open the [Discord Developer Portal](https://discord.com/developers/home), sign in, and select **Create**.
