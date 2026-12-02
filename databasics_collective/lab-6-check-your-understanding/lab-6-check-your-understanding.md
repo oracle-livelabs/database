@@ -2,7 +2,7 @@
 
 ## Introduction
 
-You built a small campus database. Finish with six questions about the choices you made along the way.
+You explored a ready campus database and practiced changing its structure and data. Finish with six questions about those choices.
 
 ```quiz-config
 passing: 75
@@ -14,10 +14,10 @@ badge: images/badge.png
 You will:
 
 - Review the main ideas from the workshop.
-- Check when to use constraints, transactions, views, and indexes.
+- Review constraints, schema objects, and indexes.
 - Identify which database tasks Oracle Autonomous Database manages for you.
 
-Estimated Time: 10 minutes
+Estimated Time: 5 minutes
 
 ## Task 1: Complete the knowledge check
 
@@ -42,11 +42,11 @@ Estimated Time: 10 minutes
     * A foreign key from the enrollment table to the student table.
     > The foreign key requires the referenced student row to exist before Oracle accepts the enrollment.
 
-    Q: You test an UPDATE and a DELETE after creating a savepoint. How can you undo only those practice changes?
-    * Run ROLLBACK TO the savepoint.
-    - Run COMMIT before checking the rows.
-    - Drop and recreate the affected tables.
-    > A savepoint marks a place inside the transaction. ROLLBACK TO returns to that point without removing work done before it.
+    Q: In Lab 3, why does the workshop use cleanup statements to restore the sample rows?
+    - A DELETE statement cannot be rolled back in Oracle.
+    * The separate worksheet operations may use different sessions, so a savepoint from an earlier operation is unavailable.
+    - A savepoint can only be used with CREATE TABLE.
+    > A savepoint belongs to the session that created it. Lab 3 runs its checks separately, so it restores the practice values explicitly instead of relying on a savepoint across operations.
 
     Q: You want to reuse the four-table schedule query without storing another copy of its results. Which object fits that need?
     - A sequence.
@@ -54,7 +54,7 @@ Estimated Time: 10 minutes
     - A B-tree index.
     > A regular view saves the query definition and reads current data from the base tables whenever you use it.
 
-    Q: Why did you add an index on DBC_ENROLLMENTS(COURSE_ID)?
+    Q: Why did you add an index on ENROLLMENTS(COURSE_ID)?
     - To change the course IDs stored in the table.
     - To guarantee that every course has at least one student.
     * To give Oracle another path for joins and searches that begin with COURSE_ID.
@@ -71,5 +71,5 @@ Estimated Time: 10 minutes
 
 ## Acknowledgements
 
-* **Author** - Oracle University Program
-* **Last Updated By/Date** - Oracle University Program, November 2026
+* **Author** - Ilan Gómez Guerrero
+* **Last Updated By/Date** - Ilan Gómez Guerrero, November 2026
