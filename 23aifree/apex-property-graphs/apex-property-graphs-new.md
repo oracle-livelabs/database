@@ -68,11 +68,11 @@ This lab assumes:
 
     ![Sign out from admin](images/logout-v2.png)
 
-2.  Log back in with the username as graph.
+2. Log back in with the username as graph.
 
     ![log back in](images/login-graph.png)
 
-3.  Choose GRAPHUSER to select the workspace.
+3. Choose GRAPHUSER to select the workspace.
 
     ![log back in](images/login-workspace-v2.png)
 
@@ -88,15 +88,15 @@ This lab assumes:
 
     ![Import f106 sql file](images/file-import-v2.png)
 
-7.  Select Reuse Application ID 106 From Export File. Leave all other options and click Install Application.
+7. Select Reuse Application ID 106 From Export File. Leave all other options and click Install Application.
 
     ![Install the application](images/install-app-v2.png)
 
-8.  Click Install Supporting Objects.
+8. Click Install Supporting Objects.
 
     ![Install supporting objects](images/app-installed-v2.png)
 
-9.  Click Run Application.
+9. Click Run Application.
 
     ![Run the application](images/apex-supporting-objects-installed-v2.png)
 

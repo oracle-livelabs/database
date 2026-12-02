@@ -86,7 +86,7 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     ```
 
     ![Most incoming transfers accounts](images/notebook-top10-incoming.png)
-​    
+    
     We see that accounts **387** and **934** have a high number of incoming transactions.
 
 2. What if we want to find the accounts where money was simply passing through? Let's find the **top 10 accounts in the middle of a 2-hop chain** of transfers.
@@ -250,7 +250,7 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     </copy>
     ```
 
-   ​ ![Querying if account 39 had any 4-hop circular payment chains](images/notebook-acct39-4hop-before.png " ")
+    ![Querying if account 39 had any 4-hop circular payment chains](images/notebook-acct39-4hop-before.png " ")
 
     **It has zero 4-hop circular payment chains**.
 
@@ -282,7 +282,7 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     COLUMNS (1 as dummy) );
     </copy>
     ```
-    
+
     ![rerun query again](images/num-4hop-cycles2.png " ")
 
     Notice how we now have **five 4-hop circular payment chains** because the edges of BANK_GRAPH were updated when additional transfers were added to BANK\_TRANSFERS.
