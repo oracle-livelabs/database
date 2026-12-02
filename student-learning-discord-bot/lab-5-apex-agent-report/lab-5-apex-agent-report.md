@@ -153,13 +153,13 @@ The view exposes the selected profile columns for every row in `ADMIN.AGENT_PROF
 
 7. Search for `demo-help-desk` and confirm its language is `auto`. Clear the search, filter `LANGUAGE` to `es`, and confirm the Spanish workshop examples appear. Other matching profiles may also appear. Remove the filter before continuing.
 
-## Task 4: Verify a Discord Edit in APEX
+## Task 4: Verify a Discord Edit in APEX (Optional)
 
-1. If you already have a test agent in Discord, use it. Otherwise, open `/agent` and select **Create agent**. Enter a globally unique name, add a short **Goal** such as `Demo`, and select **General assistant**. Submit the form.
+1. Open `/agent` and select **Create agent**. Enter a globally unique name, add a short **Goal** such as `Demo`, and select **General assistant**. Submit the form.
 
     ![Create a Discord agent with a unique name and the General assistant preset](./images/lab-5-22-create-discord-agent.png)
 
-2. If you created a new agent, review its preview. The initial language is **English** and the version is `1`; select **Save**. If you are reusing an existing agent, continue to Step 3.
+2. If you created a new agent, review its preview. The initial language is **English** and the version is `1`; select **Save**.
 
     ![Save the new Discord agent from its preview](./images/lab-5-23-preview-discord-agent-redacted.png)
 
@@ -175,7 +175,7 @@ The view exposes the selected profile columns for every row in `ADMIN.AGENT_PROF
 
     ![Preview and save the updated agent with Match user language](./images/lab-5-27-preview-agent-changes.png)
 
-5. Refresh the APEX report and find the row by the `AGENT_ID` you recorded. Confirm the ID is unchanged, the name has been updated, and the language is `auto`. The version should increase by one (from `1` to `2` in the example screenshots).
+5. Refresh the APEX report and find the row by the `AGENT_ID` you recorded. Confirm the name has been updated, and the language is `auto` corresponding the the "Match Language Option".
 
     ![Confirm the same agent row reflects the Discord edit](./images/lab-5-28-confirm-agent-update-in-apex.png)
 
