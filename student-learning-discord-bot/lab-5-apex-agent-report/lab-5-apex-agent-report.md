@@ -10,8 +10,8 @@ Estimated Time: 30 minutes.
 
 In this lab, you will:
 
-- Create the `DISCORD_LAB` workspace and `DISCORD_APEX` database schema from APEX Administration Services.
-- Grant the report schema read-only access to the six workshop examples and one temporary agent.
+- Create the `DISCORD_LAB` workspace and `DISCORD_APEX` database schema from Database Actions > APEX Workspaces.
+- Grant the report schema read-only access to all agent profiles in `ADMIN.AGENT_PROFILES`.
 - Build an interactive report and confirm that a Discord edit appears in the same database row.
 
 ### Prerequisites
@@ -21,49 +21,70 @@ In this lab, you will:
 - The Lab 2 bot ZIP is on Compute at `/tmp/hackathon-bot.zip`. Lab 2 extracted it to `/home/opc/hackathon-bot`.
 - The Discord test server and bot used in Lab 4 are available.
 
-## Task 1: Open APEX and Create the Workspace
+## Task 1: Create the APEX Workspace from Database Actions
 
-1. Sign in to OCI. Select the Lab 1 region and compartment. Open **Oracle AI Database** > **Autonomous AI Database**. Select the bot database.
+1. Sign in to OCI. Select the Lab 1 region and compartment. Open **Oracle AI Database** > **Autonomous AI Database** and select the bot database.
 
-2. On the database details page, find **APEX instance**. Select its name, then select **Launch APEX**. Or open **Database actions** > **View all database actions** > **Development** > **APEX**.
+2. On the database details page, select **Database actions** > **View all database actions**.
 
-3. Sign in with the `ADMIN` username and the database password from Lab 1. If APEX displays **Select a Workspace**, select **Administration Services**.
+    ![Open all database actions for the bot database](./images/lab-5-01-open-database-actions.png)
 
-4. Select **Create Workspace**. In **Database User**, enter `DISCORD_APEX`. Create a strong, unique password as in Lab 1. Do not reuse the `ADMIN` password or a sample from the guide. Save it in your password manager. In **Workspace Name**, enter `DISCORD_LAB`, then create the workspace.
+3. In the Database Actions launchpad, select **Administration** and then **APEX Workspaces**.
 
-    APEX creates the workspace and its database schema together. APEX does not allow `ADMIN` in a workspace.
+    ![Open the Administration section in Database Actions](./images/lab-5-02-database-actions-launchpad.png)
 
-5. Sign out. Open APEX again and sign in with `DISCORD_APEX` and its password. Select `DISCORD_LAB`, then open **App Builder**. If prompted, enter the workspace, username, and password.
+    ![Select APEX Workspaces from the Administration section](./images/lab-5-03-select-apex-workspaces.png)
 
-    The App Builder page displays **Create**. If the workspace already exists, continue from this step.
+4. On the **APEX Workspaces** page, select **Create Workspace**.
+
+    ![Create an APEX workspace](./images/lab-5-04-create-workspace-button.png)
+
+5. Enter the workspace and schema details:
+
+    - **Workspace name:** `DISCORD_LAB`
+    - **Database schema:** select **Create new schema**
+    - **Schema name:** `DISCORD_APEX`
+    - **Schema password** and confirmation: create a strong, unique password
+    - **Workspace username:** `DISCORD_APEX`
+    - **Workspace password:** create a strong, unique password
+
+    The schema password and workspace password are separate credentials. Save both in your password manager. Select **Create** when the fields are complete.
+
+    ![Enter the APEX workspace, schema, and user details](./images/lab-5-05-enter-workspace-details.png)
+
+6. Confirm that the `DISCORD_LAB` workspace appears on the APEX Workspaces page.
+
+    ![Confirm that the DISCORD_LAB workspace was created](./images/lab-5-06-confirm-workspace-created.png)
+
+7. Select `DISCORD_LAB` when the APEX page asks you to choose a workspace. If prompted to sign in, use the workspace username `DISCORD_APEX` and the workspace password from Step 5. Open **App Builder**. The page should display **Create**.
+
+    ![Select the DISCORD_LAB workspace in APEX](./images/lab-5-07-select-apex-workspace.png)
 
 ## Task 2: Grant the Report Read Access to Agent Profiles
 
-`ADMIN` owns the six workshop examples. The read-only view lets `DISCORD_APEX` see those examples and one temporary profile, without access to other agents.
+The view exposes the selected profile columns for every row in `ADMIN.AGENT_PROFILES`. Any Discord agents already in the table, and any added later, appear in the view.
 
-1. Use `lab5-apex-demo` as the temporary name. Search for it in the Discord server first. If it exists, choose a unique name. Replace `lab5-apex-demo` with your choice in the SQL script.
-
-2. After deploying the updated bot package from Lab 2, display its SQL script on Compute:
-
-    ```sh
-    <copy>
-    cat /home/opc/hackathon-bot/scripts/workshop-agent-report.sql
-    </copy>
-    ```
-
-3. Open **Database Actions** > **SQL Worksheet** as `ADMIN`. First confirm that all six examples are present:
+1. After creating the `DISCORD_LAB` workspace in Task 1, open **Database Actions** > **SQL Worksheet** as `ADMIN`. Run this script to create the read-only report view and grant `DISCORD_APEX` access to it:
 
     ```sql
     <copy>
-    SELECT COUNT(*) AS demo_agents
+    CREATE OR REPLACE VIEW admin.workshop_agent_report_v AS
+    SELECT agent_id,
+           name,
+           capability,
+           language,
+           version_no,
+           updated_at
     FROM admin.agent_profiles
-    WHERE owner_user_id = 'WORKSHOP_DEMO';
+    WITH READ ONLY;
+
+    GRANT SELECT ON admin.workshop_agent_report_v TO discord_apex;
     </copy>
     ```
 
-    The result is `6`. Copy the Step 2 script into the worksheet and select **Run Script**. Update its name first if you chose another one.
+    ![Create the read-only view and grant access to DISCORD_APEX](./images/lab-5-08-create-report-view.png)
 
-4. Sign in to APEX as `DISCORD_APEX`. Open **SQL Workshop** > **SQL Commands** and run:
+2. In **Database Actions** > **SQL Worksheet**, run this query as `ADMIN` to check how many agent profiles the view returns:
 
     ```sql
     <copy>
@@ -72,15 +93,11 @@ In this lab, you will:
     </copy>
     ```
 
-    The result is `6`. `DISCORD_APEX` can now read the view.
+    The result is at least `6` for the workshop examples. It may be higher if other agent profiles already exist. The APEX report in Task 3 also confirms that `DISCORD_APEX` can read the view.
 
-## Task 3: Build the Interactive Report
+    ![Example count when the table contains the six workshop profiles](./images/lab-5-09-confirm-six-report-rows.png)
 
-1. In **App Builder**, select **Create**. Name the application `Agent Explorer` and choose `DISCORD_APEX` as its parsing schema. Keep authentication enabled.
-
-2. Open the application, select **Create Page** > **Interactive Report**, name the page `Agents`, and leave **Include Form Page** disabled.
-
-3. Choose **Local Database** > **SQL Query** and enter this query:
+3. Optionally query the view to inspect its rows. Run this as `ADMIN`:
 
     ```sql
     <copy>
@@ -89,19 +106,80 @@ In this lab, you will:
     </copy>
     ```
 
-4. Select **Create Page**, then **Run Page**. Search for `demo-help-desk` and confirm its language is `auto`. Clear the search, filter `LANGUAGE` to `es`, and confirm three examples appear. Remove the filter before continuing.
+    ![Review the agent rows returned by the report view](./images/lab-5-10-review-agent-rows.png)
+
+## Task 3: Build the Interactive Report
+
+1. In the APEX workspace, open **App Builder** and select **Create**.
+
+    ![Open App Builder](./images/lab-5-11-open-app-builder.png)
+
+    ![Start creating an APEX application](./images/lab-5-12-start-apex-application.png)
+
+2. Name the application `Agent Explorer`, then select **Create Application**. Keep the default authentication enabled.
+
+    ![Name and create the Agent Explorer application](./images/lab-5-13-name-apex-application.png)
+
+3. From the application home page, select **Create Page**. Choose **Interactive Report** and select **Next**.
+
+    ![Open Create Page from the application home page](./images/lab-5-14-open-create-page.png)
+
+    ![Choose the Interactive Report page type](./images/lab-5-15-select-interactive-report.png)
+
+4. Name the page `Agents` and leave **Include Form Page** disabled. Set **Data Source** to **Local Database** and **Source Type** to **SQL Query**. Enter the query and select **Create Page**:
+
+    ```sql
+    <copy>
+    SELECT name, capability, language, version_no, updated_at, agent_id
+    FROM admin.workshop_agent_report_v;
+    </copy>
+    ```
+
+    ![Configure the Agents interactive report with its SQL query](./images/lab-5-16-configure-interactive-report.png)
+
+5. In Page Designer, confirm the `Agents` region uses the report query, then select **Run Page**.
+
+    ![Review the report query in Page Designer and run the page](./images/lab-5-17-review-report-source.png)
+
+6. If the report page says no columns are selected for display, use **Actions** > **Columns**. Move all six columns to **Display in Report** and select **Apply**.
+
+    ![The report can initially show no visible columns before they are selected](./images/lab-5-18-report-needs-visible-columns.png)
+
+    ![Open the Columns option in the report Actions menu](./images/lab-5-19-open-report-columns.png)
+
+    ![Add all six report columns to Display in Report](./images/lab-5-20-select-report-columns.png)
+
+    ![Confirm the report displays agent profiles](./images/lab-5-21-agent-report.png)
+
+7. Search for `demo-help-desk` and confirm its language is `auto`. Clear the search, filter `LANGUAGE` to `es`, and confirm the Spanish workshop examples appear. Other matching profiles may also appear. Remove the filter before continuing.
 
 ## Task 4: Verify a Discord Edit in APEX
 
-1. In Discord, open `/agent` and select **Create agent**. Enter the chosen temporary name, select **General assistant**, choose **Match user language**, and save. Confirm Discord labels the profile **Your agent**.
+1. If you already have a test agent in Discord, use it. Otherwise, open `/agent` and select **Create agent**. Enter a globally unique name, add a short **Goal** such as `Demo`, and select **General assistant**. Submit the form.
 
-2. Refresh the APEX report and search for the temporary name. Record `AGENT_ID` and `VERSION_NO`. The row shows `auto` and version `1`.
+    ![Create a Discord agent with a unique name and the General assistant preset](./images/lab-5-22-create-discord-agent.png)
 
-3. In Discord, open the temporary agent, select **Edit**, change its language to **English**, and save once. Reopen the profile and confirm Discord shows English.
+2. If you created a new agent, review its preview. The initial language is **English** and the version is `1`; select **Save**. If you are reusing an existing agent, continue to Step 3.
 
-4. Refresh the APEX page and find the same row. Confirm `AGENT_ID` matches your note. `LANGUAGE` shows `en` and `VERSION_NO` shows `2`.
+    ![Save the new Discord agent from its preview](./images/lab-5-23-preview-discord-agent-redacted.png)
 
-5. In Discord, delete the temporary agent. Clear the APEX filters and refresh the report. The temporary row disappears and the six workshop examples remain.
+3. Refresh the APEX report and search for the agent name. Record `AGENT_ID`, `LANGUAGE`, and `VERSION_NO`. A new agent should appear with language `en` and version `1`; for an existing agent, record its current values.
+
+    ![Confirm the new Discord agent appears in the APEX report](./images/lab-5-24-agent-visible-in-apex.png)
+
+4. In Discord, open the agent details and select **Edit**. Change the name to a new globally unique name, such as appending `v2`, and set the language to **Match user language**. Submit the changes and select **Save** in the preview.
+
+    ![Open the Discord agent edit controls](./images/lab-5-25-open-agent-edit.png)
+
+    ![Edit the agent name](./images/lab-5-26-edit-agent-name.png)
+
+    ![Preview and save the updated agent with Match user language](./images/lab-5-27-preview-agent-changes.png)
+
+5. Refresh the APEX report and find the row by the `AGENT_ID` you recorded. Confirm the ID is unchanged, the name has been updated, and the language is `auto`. The version should increase by one (from `1` to `2` in the example screenshots).
+
+    ![Confirm the same agent row reflects the Discord edit](./images/lab-5-28-confirm-agent-update-in-apex.png)
+
+6. If you created an agent for this lab, you can delete it in Discord. Clear the APEX filters and refresh the report. If you used an existing agent, leave it in place; the other profiles remain visible in the report.
 
 ## Acknowledgements
 
