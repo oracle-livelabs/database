@@ -77,6 +77,8 @@ These files we will not be using throughout the lab, but are available if you wo
 
 6. Click **New Graph**.
 
+   ![New graph](images/create-new-graph.png)
+
 7. The graph tab, `UNTITLED`, is ready for input so enter `bank_graph`, and press **Enter**. Graph Studio displays the name as `BANK_GRAPH`.
 
     ![Name the new graph](images/name-graph.png)

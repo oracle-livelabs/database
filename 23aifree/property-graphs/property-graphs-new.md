@@ -352,7 +352,7 @@ A common query in analyzing money flows is to see if there is a sequence of tran
 
 18. Let’s look at the **circular transfers that originate and terminate at Russell Rivera's account**, and visualize the results.
 
-    We start with the **nunber of hops equals 4** as specified as []->{4}.
+    We start with the **number of hops equals 4** as specified as []->{4}.
 
     ```
     <copy>
@@ -390,57 +390,159 @@ A common query in analyzing money flows is to see if there is a sequence of tran
 
     **The number of circular payment chains that start and end in Russell Rivera's account makes it an account we should investigate further.**
 
-20. Let us continue our investigation using another algorithm, the PageRank graph analytics algorithm. We will list PageRank values in descending order to find the accounts with high PageRank values. **A high PageRank value indicates that that account is important**, which in the context of BANK_GRAPH, a high number of transfers have flown through that account, or the account is connected to accounts with a high number of transfers flowing through them.
+20. **Rank accounts with PageRank**
+
+    PageRank measures an account's importance in the directed transfer network. An account receives a higher score when it receives links from other important accounts. This calculation uses the transfer connections; it does not use transfer amounts or measure the total money passing through an account.
+
+    We will save the scores in `BANK_ACCOUNTS.PAGERANK`, expose that column as a vertex property in `BANK_GRAPH`, and use it to highlight accounts in a graph visualization. Run the following paragraphs in order.
+
+    **Add a column for the saved scores**
+
+    Run the following paragraph **once per schema** to add `PAGERANK` to `BANK_ACCOUNTS`. `BINARY_DOUBLE` matches the PageRank algorithm's output type. Existing rows initially have null scores.
+
+    If the column already exists, skip this paragraph and continue with the graph definition. Repeating `ALTER TABLE ... ADD` for the same column raises a duplicate-column error. This step creates storage; it does not calculate PageRank.
 
     ```
     <copy>
     %sql
-    SELECT acct_id, acct_holder, pagerank
-    FROM GRAPH_TABLE (
-    DBMS_OGA.pagerank(
-        bank_graph,
-        PROPERTY(VERTEX OUTPUT pagerank),
-        100,      -- max iterations
-        0.001d,   -- tolerance
-        0.85d,    -- damping factor
-        FALSE     -- normalize
+    ALTER TABLE bank_accounts ADD (pagerank BINARY_DOUBLE);
+    </copy>
+    ```
+
+21. **Expose PageRank as a graph property**
+
+    Run the following paragraph to replace the definition of `BANK_GRAPH` using the same account vertices and transfer edges. `PROPERTIES ALL COLUMNS` exposes the table columns, including the new `PAGERANK` column, as graph properties.
+
+    This changes the graph definition without deleting the underlying account or transfer rows. Adding a table column alone does not add it to the graph's earlier explicit property list. The newly exposed property remains null until we calculate and save the scores.
+
+    ```
+    <copy>
+    %sql
+    CREATE OR REPLACE PROPERTY GRAPH bank_graph
+        VERTEX TABLES (
+            bank_accounts
+                KEY (id)
+                LABEL bank_accounts
+                PROPERTIES ALL COLUMNS
         )
-        MATCH (a IS bank_accounts)
-        COLUMNS (a.id AS acct_id, a.name AS acct_holder, a.pagerank AS pagerank)
-    )
+        EDGE TABLES (
+            bank_transfers
+                KEY (txn_id)
+                SOURCE KEY (src_acct_id)
+                    REFERENCES bank_accounts (id)
+                DESTINATION KEY (dst_acct_id)
+                    REFERENCES bank_accounts (id)
+                LABEL bank_transfers
+                PROPERTIES ALL COLUMNS
+        );
+    </copy>
+    ```
+
+22. **Calculate and save PageRank**
+
+    Run the following paragraph to calculate PageRank over the full `BANK_GRAPH`. The parameters set a maximum of **100 iterations**, a tolerance of **0.001**, a damping factor of **0.85**, and normalization to **FALSE**.
+
+    `DBMS_OGA.PAGERANK` creates a temporary output property named `computed_pagerank`. Algorithm output exists only within this query. We use a different name from the graph's existing `PAGERANK` property to avoid a property-name conflict.
+
+    `MERGE` matches each calculated score to its account ID and writes it into `BANK_ACCOUNTS.PAGERANK`. These saved scores are a snapshot: after changing accounts or transfers, rerun this calculation and the following commit paragraph to refresh them.
+
+    ```
+    <copy>
+    %sql
+    MERGE INTO bank_accounts target
+    USING (
+        SELECT acct_id, score
+        FROM GRAPH_TABLE (
+            DBMS_OGA.pagerank(
+                bank_graph,
+                PROPERTY(VERTEX OUTPUT computed_pagerank),
+                100,
+                0.001d,
+                0.85d,
+                FALSE
+            )
+            MATCH (a IS bank_accounts)
+            COLUMNS (
+                a.id AS acct_id,
+                a.computed_pagerank AS score
+            )
+        )
+    ) results
+    ON (target.id = results.acct_id)
+    WHEN MATCHED THEN
+        UPDATE SET target.pagerank = results.score;
+    </copy>
+    ```
+
+23. **Commit the saved scores**
+
+    Run the following paragraph to commit the PageRank updates. This makes the saved values available to other database sessions, including a visualization session. The ranking and graph visualization paragraphs can then read the same committed scores.
+
+    ```
+    <copy>
+    %sql
+    COMMIT;
+    </copy>
+    ```
+
+24. **Review the saved ranking**
+
+    Run the following query to list account holders and their saved PageRank scores in descending order. Unlike the temporary algorithm output, these values are stored in `BANK_ACCOUNTS` and exposed through `BANK_GRAPH` for later queries and visualization.
+
+    ```
+    <copy>
+    %sql
+    SELECT id AS acct_id, name AS acct_holder, pagerank
+    FROM bank_accounts
     ORDER BY pagerank DESC;
     </copy>
     ```
 
-    ​![running pagerank results](images/run-pagerank-results-sql.png)
+    ![Saved PageRank scores with Antonia first and Russell fourth](images/notebook-pagerank-saved-ranking.png)
 
-    We see that **Russell Rivera is in the top 5**. So this metric also indicates that a large number of transactions flow through Russell Rivera's account.
-    But he is not at the very top, and interestingly **Antonia Mclachlan is at the top of the list**.
+25. With the workshop data, Antonia Mclachlan (account **387**) ranks first and Russell Rivera (account **934**) ranks fourth. These scores identify important positions in the transfer network and provide another lead for investigation.
 
-21. Now let's use the **computed PageRank value** in visualizing the result. We use highlights to display the accounts with a high PageRank value with larger circles and red in color.
+    **Visualize PageRank around Antonia's account**
 
-    Execute the paragraph with the following query, which finds the **3-hop payment chains starting at Antonia Mclachlan's account**.
+    Run the following SQL query to display the **3-hop payment chains starting at Antonia Mclachlan's account**. `ONE ROW PER STEP` returns each step along a matching chain. The vertex and edge IDs let Graph Studio retrieve the graph elements and their properties, including the saved `PAGERANK` values.
+
+    Select **Graph visualization** for the result. This paragraph includes a saved vertex style: **PAGERANK > 0.007**, **size 20**, **red**. With the saved scores, only Antonia meets this threshold. The circles have a fixed highlighted size; they are not continuously scaled by PageRank.
+
+    To highlight a broader group, open **Settings > Styles** (or **Highlights** in older interfaces), select uppercase `PAGERANK`, and lower the threshold, for example to `0.003`. To scale size or color continuously, create an interpolated style based on `PAGERANK`. SQL returns the graph data; the saved visualization settings control its appearance.
+
+    If `PAGERANK` is missing from a vertex, rerun the graph-definition step and this visualization query. If its value is null, rerun the calculation and commit steps. The saved `0.007` threshold highlights Antonia only; lowering it to `0.003` highlights more accounts.
 
     ```
     <copy>
     %sql
-    SELECT *
-    FROM graph_table (BANK_GRAPH
-        MATCH (src) - []->{3} (dst)
+    /* Adding a highlight to display a vertex differently based on its pagerank value helps you visually identify such nodes easily */
+    SELECT * 
+    FROM graph_table (BANK_GRAPH 
+        MATCH (src) - []->{3} (dst) 
         WHERE src.name = 'ANTONIA MCLACHLAN'
         ONE ROW PER STEP ( v1, e1, v2 )
-        COLUMNS (src.id AS acct_id, vertex_id(src) as src_id, vertex_id(v1) as v1_id, edge_id(e1) as e1_id, vertex_id(v2) as v2_id )
+        COLUMNS (src.id AS acct_id, vertex_id(src) as src_id, vertex_id(v1) as v1_id, edge_id(e1) as e1_id, vertex_id(v2) as v2_id ) 
     )
     </copy>
     ```
 
-    ​![visualize 3 hop payment chain](images/3-hop-payment.png)
+    ![Three-hop SQL graph visualization with Antonia highlighted using saved PageRank](images/notebook-pagerank-three-hop.png)
 
-    From this visualization we can quickly see **which accounts that are connected to Antonia Mclachlan also have a high PageRank value**.
+    ![Saved vertex style using PAGERANK greater than 0.007 with red color and size 20](images/notebook-pagerank-style.png)
 
-22. So far, we used the knowledge that a highly connected account might be fraudulent, or when money moves in a cycle then there is potential fraud. What if we did **not know this about this specific domain**, that cycles might indicate fraud? What if we only knew that accounts 934 and 387 are fraudulent, but did not have the additional information on what patterns might constitute fraud?
+26. **Compare transfer patterns with DeepWalk**
 
-    Run the first %python-pgx paragraph, which uses the built-in session object to read the graph into memory from the database and creates a PgXGraph object that handles the loaded graph.
+    So far, we have used incoming transfers, circular payment chains, and PageRank to choose accounts for investigation. Suppose we know that accounts **934** and **387** are suspicious, but do not know which connection patterns to search for.
+
+    DeepWalk learns vector representations of vertices from walks through the graph. We can use those representations to find accounts with similar graph contexts. Similarity provides leads for investigation; it does not classify an account as fraudulent.
+
+    The following machine-learning paragraphs use `%python-pgx` and a graph loaded into PGX memory. The preceding PageRank calculation and visualization use `%sql` and the SQL property graph in the database.
+
+    **Load the graph for machine learning**
+
+    Run the following `%python-pgx` paragraph. It looks for `BANK_GRAPH` in the current PGX session and loads it from the database only if it is not already present. The resulting `graph` object is the input for DeepWalk.
+
+    For the original workshop data, expect **1,000 vertices and 5,001 edges**. An existing in-memory graph is reused and is not refreshed by this code. If you changed the database graph after loading it, reload it in PGX before training so the model uses the intended data.
 
     ```
     <copy>
@@ -452,19 +554,22 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     if (graph == None) :
         session.read_graph_by_name(GRAPH_NAME, "pg_sql")
         print("Graph "+ GRAPH_NAME + " successfully loaded")
-       graph = session.get_graph(GRAPH_NAME)
+        graph = session.get_graph(GRAPH_NAME)
     else :
-       print("Graph '"+ GRAPH_NAME + "' already loaded")
+        print("Graph '"+ GRAPH_NAME + "' already loaded")
     </copy>
     ```
-    ​![Load graph](images/load-graph.png)
 
+    ![BANK_GRAPH loaded into PGX for DeepWalk](images/load-graph.png)
 
-23. We can use a **Graph Machine Learning** algorithm like **DeepWalk** to find accounts that have a similar structure to an account. We don't know what structure we are looking for, we are looking for any structure that is similar. That is the power of machine learning - **you can find similarities even if you don't know exactly what are you are looking for.**
+27. **Configure the DeepWalk model**
+
+    Run the following paragraph to create the model builder with a learning rate of **0.002**, **30 epochs**, and a random seed of **1**. This configures the model; the next training paragraph learns the vertex representations from `graph`.
 
     ```
     <copy>
     %python-pgx
+    
     model = analyst.deepwalk_builder(
     learning_rate=0.002,
     num_epochs=30,
@@ -473,13 +578,15 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     </copy>
     ```
 
-    ​![running deepwalk](images/deepwalk.png)
+    ![Configure the DeepWalk model](images/deepwalk.png)
 
-24. Now we will **train the DeepWalk model**. Run the following paragraph.
+28. Now we will **train the DeepWalk model**. Run the following paragraph.
+
 
     ```
     <copy>
     %python-pgx
+    
     import time
     start_ts = time.time()
     model.fit(graph)
@@ -487,9 +594,10 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     </copy>
     ```
 
-    ​![training deepwalk model](images/train-deepwalk.png)
+    ![Train the DeepWalk model](images/train-deepwalk.png)
 
-25. Let's get the **most similar nodes to account 934** with respect to transfer patterns.
+29. Let's get the **most similar nodes to account 934** with respect to transfer patterns.
+
 
     ```
     <copy>
@@ -500,9 +608,10 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     </copy>
     ```
 
-    ​![running deepwalk for account 934](images/notebook-deepwalk-similar-934.png)
+    ![Accounts similar to account 934 in the DeepWalk results](images/notebook-deepwalk-similar-934.png)
 
-26. Now we will take look at **similar nodes to account 387** with respect to transfer patterns.
+30. Now we will take look at **similar nodes to account 387** with respect to transfer patterns.
+
 
     ```
     <copy>
@@ -513,24 +622,26 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     </copy>
     ```
 
-    ​![running deepwalk for account 387](images/deepwalk387.png)
+    ![Accounts similar to account 387 in the DeepWalk results](images/notebook-deepwalk-similar-387.png)
 
-    We see that 135 shows up as the account closest to 934 and 387, in terms of the patterns of the connections that account is involved in.
+31. In the saved similarity results, account **135** appears near the top for both account **934** and account **387**. Excluding each account's match with itself, 135 is the closest match to 387; account 387 is the closest match to 934. Similarity rankings can change when the data or training run changes.
 
-27. **When we query for transactions 2 hops away from 934, 387, or 135, we see that their patterns are similar**. Add a highlight to see matching accounts with a star. Graph Studio applies these styles by account name, so a star appears only when a rule matches a returned vertex. In this reservation, two saved name rules match; the third rule for ANTONIA MCLACHLAN matches no returned vertex, so the live graph shows two stars. Other reservations can show a different number. You can right-click vertices to check their account IDs.
+    The following SQL visualization shows outgoing **2-hop transfer chains from accounts 934, 387, and 135** so we can compare their surrounding connections. The notebook includes star styles for these three accounts. A star appears only when its rule matches a currently displayed vertex. Exit Exploration Mode and display the complete query result if a highlighted account is missing. Inspect a highlighted vertex to check its account ID.
 
     ```
     <copy>
     %sql
-    SELECT * FROM graph_table (BANK_GRAPH
-        MATCH (a)-[e1]->(m)-[e2]->(d)
+    /* 135 has a similar connection pattern to 934 and 387. Deepwalk helps you match such patterns in the graph. */
+    SELECT * 
+    FROM graph_table (BANK_GRAPH 
+        MATCH (a)-[e1]->(m)-[e2]->(d) 
         WHERE a.id in (934, 387, 135)
-        COLUMNS (vertex_id(a) as a_id, edge_id(e1) as e1_id, vertex_id(m) as m_id, edge_id(e2) as e2_id, vertex_id(d) as d_id )
+        COLUMNS (vertex_id(a) as a_id, edge_id(e1) as e1_id, vertex_id(m) as m_id, edge_id(e2) as e2_id, vertex_id(d) as d_id ) 
     )
     </copy>
     ```
 
-    ​![Two-hop graph view showing the two account-name highlight rules that match this reservation](images/notebook-2hop-highlight-stars.png)
+    ![Two-hop transfer graph with account highlight styles](images/notebook-deepwalk-two-hop-stars.png)
 
 You have now completed this lab.
 
@@ -543,4 +654,4 @@ You have now completed this lab.
 
 - **Author** - Kaylien Phan, Thea Lazarova, William Masdon
 - **Contributors** - Melliyal Annamalai, Jayant Sharma, Ramu Murakami Gutierrez, Rahul Tasker, Renée Wikestad
-- **Last Updated By/Date** - Denise Myrick, October 2026
+- **Last Updated By/Date** - Denise Myrick, November 2026
