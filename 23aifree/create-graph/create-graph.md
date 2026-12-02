@@ -6,7 +6,7 @@ You will be creating an Operational Property Graph inside of Graph Studio, one o
 
 Estimated Time: 10 minutes
 
-### Objective
+### Objectives
 
 In this lab, you will:
 
@@ -29,7 +29,7 @@ Watch the video below for a quick walk-through of the lab. The lab instructions 
 
 These files we will not be using throughout the lab, but are available if you would like to see what commands we chose to create the schema with (CreateKeys.sql) or the data that populates the tables that we've created (BANK\_ACCOUNTS.csv and BANK\_TRANSFERS.csv).
 
-1. Click [this link](https://objectstorage.us-ashburn-1.oraclecloud.com/p/J3-_Q3MMvb_J03-lN4o-eDtcJP0nGQC1OQaQkh3OUXab69VaXJuI1KSa8ZsB2vE1/n/oradbclouducm/b/OperationalPropertyGraphs/o/26ai-property-graph.zip) to download the zip file with our property graph setup materials.
+1. Click [this link](https://c4u02.objectstorage.us-ashburn-1.oci.customer-oci.com/p/9DEArLjsgbKXuJgQtSG95E8hMXRFtxgHR8jiHbqz4HgyVYXVnSo0SC_s-zq5CJA3/n/c4u02/b/hosted-files/o/graph.zip) to download the zip file with our property graph setup materials.
 
 2. Unzip the files. You should see these files available.
 
@@ -55,56 +55,53 @@ These files we will not be using throughout the lab, but are available if you wo
 
 ## Task 2: Create the Property Graph
 
-1. Click View Login Info on your LiveLabs reservation.
+1. Click **View Login Info** on your LiveLabs reservation.
 
     ![Clicking for login info in LiveLabs](images/view-login-info.png)
 
-2. On the right hand side underneath Terraform Values, click the Graph Studio URL.
+2. Under **Environment Details**, click the Graph Studio URL.
 
-    ![Locating the Graph Studio URL](images/graph-studio-url-v2.png)
+    ![Locating the Graph Studio URL](images/graph-studio-url-v3.png)
 
-3. Sign into Graph Studio.
+3. Sign into Graph Studio as `graphuser` with the reservation's graphuser password.
 
-    Username: graphuser
+    ![Signing into Graph Studio](images/graph-studio-login-v2.png)
 
-    Password: Listed underneath Terraform Values -> User Password (graphuser).
+4. Open **Navigation** and choose **Modeler**.
 
-    ![Signing into Graph Studio](images/graph-studio-login.png)
+    ![Choose Modeler](images/modeler.png)
 
-4. Click the **Graph** icon to navigate to create your graph. Then click **Create Graph**.
-   
-    ![Shows where the create button modeler is](images/graph-create-button-v1.png " ")
+5. In **Settings**, turn off **Auto-name New Graphs** if it is on. This lets you use the name required by the next lab.
 
-5. Enter `bank_graph` as the graph name, then click **Next**. The description is optional.
-    That graph name is used throughout the next lab. **Do not enter a different name** because then the queries and code snippets in the next lab will fail.
-    
-    ![Shows the create graph window where you assign the graph a name](./images/create-graph-dialog.png " ")
+    ![Modeler Settings panel with the Auto-name New Graphs toggle](images/modeler-settings-autoname.png)
 
-6. Expand **GRAPHUSER** and select the `BANK_ACCOUNTS` and `BANK_TRANSFERS` tables.
+6. Click **New Graph**.
 
-    ![Shows how to select the BANK_ACCOUNTS and BANK_TXNS](./images/select-tables-v2.png " ")
+    ![New graph](images/create-new-graph.png)
 
-7. Move them to the right, that is, click the first icon on the shuttle control.   
+7. The graph tab, `UNTITLED`, is ready for input so enter `bank_graph`, and press **Enter**. Graph Studio displays the name as `BANK_GRAPH`.
 
-    ![Shows the selected tables](./images/selected-tables-v2.png " ")
+    ![Name the new graph](images/name-graph.png)
 
-8. Click **Next**.  
+8. Click **Generate from Foreign Keys**.
 
-    The suggested graph has the `BANK_ACCOUNTS` as a vertex table since there are foreign key constraints specified on `BANK_TRANSFERS` that reference it.
+    ![Generate from Foreign Keys](images/generate-keys.png)
 
-    And `BANK_TRANSFERS` is a suggested edge table. Click **Next**.
+9. Under `GRAPHUSER`, select only `BANK_ACCOUNTS` and `BANK_TRANSFERS`, then click **Generate**.
 
-    ![Shows the vertex and edge table](./images/create-graph-suggested-model-v1.png " ")
+    ![Generate from Foreign Keys with BANK_ACCOUNTS and BANK_TRANSFERS selected](images/graphstudio-generate-foreign-keys.png)
 
-9. In the Summary step, click on **Create Graph**. This will open a Create Graph tab, click on **Create Graph**.
+10. Confirm the model shows one vertex table, `BANK_ACCOUNTS`, and one edge table, `BANK_TRANSFERS`.
 
-    ![Shows the job tab with the job status as successful](./images/jobs-create-graph-v1.png " ")  
+    ![Generated model with one vertex table and one edge table](images/graphstudio-generated-model.png)
 
-    This will open a Create Graph tab, click on **Create Graph**.
+11. Click **Create Graph** once. Wait until the graph is ready; the button changes to **Update Graph**.
 
-    ![Shows in-memory enabled and the create graph button](./images/create-graph-in-memory.png " ")
+    ![Graph Studio Modeler showing BANK_GRAPH with one vertex and one edge](images/graphstudio-graph-created.png)
 
-    The BANK_GRAPH is a view on the underlying tables and metadata, this means that no data is duplicated.
+12. Open **Navigation**, choose **Graphs**, and confirm that `BANK_GRAPH` appears with owner `GRAPHUSER`.
+
+    ![Graphs list showing BANK_GRAPH owned by GRAPHUSER](images/graphstudio-graphs-list-v2.png)
 
 You may now proceed to the next lab.
 
@@ -116,4 +113,4 @@ You may now proceed to the next lab.
 
 * **Author** - Kaylien Phan, William Masdon
 * **Contributors** - David Start, Renée Wikestad
-* **Last Updated By/Date** - Denise Myrick, November 2025
+* **Last Updated By/Date** - Denise Myrick, November 2026
