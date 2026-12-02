@@ -390,17 +390,9 @@ A common query in analyzing money flows is to see if there is a sequence of tran
 
     **The number of circular payment chains that start and end in Russell Rivera's account makes it an account we should investigate further.**
 
-20. **Rank accounts with PageRank**
+20. Run the following paragraph once per schema to add PAGERANK to BANK_ACCOUNTS. BINARY_DOUBLE matches the PageRank algorithm's output type. Existing rows initially have null scores.
 
-    PageRank measures an account's importance in the directed transfer network. An account receives a higher score when it receives links from other important accounts. This calculation uses the transfer connections; it does not use transfer amounts or measure the total money passing through an account.
-
-    We will save the scores in `BANK_ACCOUNTS.PAGERANK`, expose that column as a vertex property in `BANK_GRAPH`, and use it to highlight accounts in a graph visualization. Run the following paragraphs in order.
-
-    **Add a column for the saved scores**
-
-    Run the following paragraph **once per schema** to add `PAGERANK` to `BANK_ACCOUNTS`. `BINARY_DOUBLE` matches the PageRank algorithm's output type. Existing rows initially have null scores.
-
-    If the column already exists, skip this paragraph and continue with the graph definition. Repeating `ALTER TABLE ... ADD` for the same column raises a duplicate-column error. This step creates storage; it does not calculate PageRank.
+    If the column already exists, skip this paragraph and continue with the graph definition. Repeating ALTER TABLE ... ADD for the same column raises a duplicate-column error. This step creates storage; it does not calculate PageRank.
 
     ```
     <copy>
@@ -409,9 +401,9 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     </copy>
     ```
 
-21. **Expose PageRank as a graph property**
+     ​![Add pagerank column](images/pagerank-column.png)
 
-    Run the following paragraph to replace the definition of `BANK_GRAPH` using the same account vertices and transfer edges. `PROPERTIES ALL COLUMNS` exposes the table columns, including the new `PAGERANK` column, as graph properties.
+21. Run the following paragraph to replace the definition of `BANK_GRAPH` using the same account vertices and transfer edges. `PROPERTIES ALL COLUMNS` exposes the table columns, including the new `PAGERANK` column, as graph properties.
 
     This changes the graph definition without deleting the underlying account or transfer rows. Adding a table column alone does not add it to the graph's earlier explicit property list. The newly exposed property remains null until we calculate and save the scores.
 
@@ -438,9 +430,9 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     </copy>
     ```
 
-22. **Calculate and save PageRank**
+     ​![Recreate graph](images/recreate-graph.png)
 
-    Run the following paragraph to calculate PageRank over the full `BANK_GRAPH`. The parameters set a maximum of **100 iterations**, a tolerance of **0.001**, a damping factor of **0.85**, and normalization to **FALSE**.
+22. Calculate PageRank over the full `BANK_GRAPH`. The parameters set a maximum of **100 iterations**, a tolerance of **0.001**, a damping factor of **0.85**, and normalization to **FALSE**.
 
     `DBMS_OGA.PAGERANK` creates a temporary output property named `computed_pagerank`. Algorithm output exists only within this query. We use a different name from the graph's existing `PAGERANK` property to avoid a property-name conflict.
 
@@ -473,10 +465,10 @@ A common query in analyzing money flows is to see if there is a sequence of tran
         UPDATE SET target.pagerank = results.score;
     </copy>
     ```
+    ​![Merge pagerank](images/merge-pagerank.png)
 
-23. **Commit the saved scores**
 
-    Run the following paragraph to commit the PageRank updates. This makes the saved values available to other database sessions, including a visualization session. The ranking and graph visualization paragraphs can then read the same committed scores.
+23. Commit the PageRank updates. This makes the saved values available to other database sessions.
 
     ```
     <copy>
@@ -485,9 +477,9 @@ A common query in analyzing money flows is to see if there is a sequence of tran
     </copy>
     ```
 
-24. **Review the saved ranking**
+    ​![Commit](images/commit.png)
 
-    Run the following query to list account holders and their saved PageRank scores in descending order. Unlike the temporary algorithm output, these values are stored in `BANK_ACCOUNTS` and exposed through `BANK_GRAPH` for later queries and visualization.
+24. Run the following query to list account holders and their saved PageRank scores in descending order. Unlike the temporary algorithm output, these values are stored in `BANK_ACCOUNTS` and exposed through `BANK_GRAPH` for later queries and visualization.
 
     ```
     <copy>
@@ -500,17 +492,7 @@ A common query in analyzing money flows is to see if there is a sequence of tran
 
     ![Saved PageRank scores with Antonia first and Russell fourth](images/notebook-pagerank-saved-ranking.png)
 
-25. With the workshop data, Antonia Mclachlan (account **387**) ranks first and Russell Rivera (account **934**) ranks fourth. These scores identify important positions in the transfer network and provide another lead for investigation.
-
-    **Visualize PageRank around Antonia's account**
-
-    Run the following SQL query to display the **3-hop payment chains starting at Antonia Mclachlan's account**. `ONE ROW PER STEP` returns each step along a matching chain. The vertex and edge IDs let Graph Studio retrieve the graph elements and their properties, including the saved `PAGERANK` values.
-
-    Select **Graph visualization** for the result. This paragraph includes a saved vertex style: **PAGERANK > 0.007**, **size 20**, **red**. With the saved scores, only Antonia meets this threshold. The circles have a fixed highlighted size; they are not continuously scaled by PageRank.
-
-    To highlight a broader group, open **Settings > Styles** (or **Highlights** in older interfaces), select uppercase `PAGERANK`, and lower the threshold, for example to `0.003`. To scale size or color continuously, create an interpolated style based on `PAGERANK`. SQL returns the graph data; the saved visualization settings control its appearance.
-
-    If `PAGERANK` is missing from a vertex, rerun the graph-definition step and this visualization query. If its value is null, rerun the calculation and commit steps. The saved `0.007` threshold highlights Antonia only; lowering it to `0.003` highlights more accounts.
+25. Display the **3-hop payment chains starting at Antonia Mclachlan's account**. `ONE ROW PER STEP` returns each step along a matching chain. The vertex and edge IDs let Graph Studio retrieve the graph elements and their properties, including the saved `PAGERANK` values.
 
     ```
     <copy>
@@ -528,11 +510,7 @@ A common query in analyzing money flows is to see if there is a sequence of tran
 
     ![Three-hop SQL graph visualization with Antonia highlighted using saved PageRank](images/notebook-pagerank-three-hop.png)
 
-    ![Saved vertex style using PAGERANK greater than 0.007 with red color and size 20](images/notebook-pagerank-style.png)
-
-26. **Compare transfer patterns with DeepWalk**
-
-    So far, we have used incoming transfers, circular payment chains, and PageRank to choose accounts for investigation. Suppose we know that accounts **934** and **387** are suspicious, but do not know which connection patterns to search for.
+26. So far, we have used incoming transfers, circular payment chains, and PageRank to choose accounts for investigation. Suppose we know that accounts **934** and **387** are suspicious, but do not know which connection patterns to search for.
 
     DeepWalk learns vector representations of vertices from walks through the graph. We can use those representations to find accounts with similar graph contexts. Similarity provides leads for investigation; it does not classify an account as fraudulent.
 
@@ -562,9 +540,7 @@ A common query in analyzing money flows is to see if there is a sequence of tran
 
     ![BANK_GRAPH loaded into PGX for DeepWalk](images/load-graph.png)
 
-27. **Configure the DeepWalk model**
-
-    Run the following paragraph to create the model builder with a learning rate of **0.002**, **30 epochs**, and a random seed of **1**. This configures the model; the next training paragraph learns the vertex representations from `graph`.
+27. Create the model builder with a learning rate of **0.002**, **30 epochs**, and a random seed of **1**. This configures the model.
 
     ```
     <copy>
@@ -580,7 +556,7 @@ A common query in analyzing money flows is to see if there is a sequence of tran
 
     ![Configure the DeepWalk model](images/deepwalk.png)
 
-28. Now we will **train the DeepWalk model**. Run the following paragraph.
+28. Now we will **train the DeepWalk model**.
 
 
     ```
@@ -654,4 +630,4 @@ You have now completed this lab.
 
 - **Author** - Kaylien Phan, Thea Lazarova, William Masdon
 - **Contributors** - Melliyal Annamalai, Jayant Sharma, Ramu Murakami Gutierrez, Rahul Tasker, Renée Wikestad
-- **Last Updated By/Date** - Denise Myrick, November 2026
+- **Last Updated By/Date** - Denise Myrick, December 2026
