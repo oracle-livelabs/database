@@ -19,11 +19,6 @@ This lab assumes you have:
 
 * Access to an Oracle Autonomous AI Database
 
-<!-- <if type="livelabs">
-Watch the video below for a quick walk-through of the lab. The lab instructions on the left might not match the workshop you are currently in, but the steps in the terminal on the right remain the same.
-[Change password](videohub:1_x4hgmc2i)
-</if> -->
-
 ## Task 1: Setup materials
 
 1. Click [this link](https://c4u02.objectstorage.us-ashburn-1.oci.customer-oci.com/p/9DEArLjsgbKXuJgQtSG95E8hMXRFtxgHR8jiHbqz4HgyVYXVnSo0SC_s-zq5CJA3/n/c4u02/b/hosted-files/o/graph.zip) to download the zip file with our property graph setup materials.
@@ -65,7 +60,7 @@ You begin by loading data for bank accounts and bank transfers from CSV files.
 
     ![Load graph data](images/data-load-sql.png)
 
-4. Drag and drop the 2 .csv files (bank_accounts.csv and bank_transfers.csv) into the data load page.
+4. Drag and drop the 2 .csv files (bank\_accounts.csv and bank\_transfers.csv) into the data load page.
 
     ![Load graph data](images/data-load-empty.png)
 
