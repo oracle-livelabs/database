@@ -160,18 +160,18 @@ In this lab, you will:
 
 1. From within your Oracle Cloud environment, you will create an instance of the Autonomous AI Database service.
 
-From the Cloud Dashboard, select the navigation menu icon in the upper left-hand corner, navigate to Oracle AI Database and then select Autonomous AI Database.
+    From the Cloud Dashboard, select the navigation menu icon in the upper left-hand corner, navigate to Oracle AI Database, and select Autonomous AI Database.
     ![Choose Oracle AI database, Autonomos AI Database](./images/lab-1-27-select-adb.png)
 
 2. Click Create Autonomous AI Database.
     ![Create Autonomos Database](./images/lab-1-28-click-create-autonomous-database.png)
 
-3. Enter/Select the following:
- --to-do: change to add bullets
-    1. Workload Type: Transaction Processing
-    2. Always Free: Toggle ON
-    3. Choose database version: 26ai
-    4. Admin Password: enter a Strong password for ADMIN.
+3. Enter or select these settings:
+
+    - **Workload type:** Transaction Processing
+    - **Always Free:** Turn on
+    - **Database version:** 26ai
+    - **ADMIN password:** Enter a strong password.
 
     ![Select the Transaction Processing workload for Autonomous AI Database](./images/lab-1-15-select-autonomous-db-workload.png)
 
