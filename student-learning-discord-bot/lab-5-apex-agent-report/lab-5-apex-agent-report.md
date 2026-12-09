@@ -181,6 +181,67 @@ The view exposes the selected profile columns for every row in `ADMIN.AGENT_PROF
 
 6. If you created an agent for this lab, you can delete it in Discord. Clear the APEX filters and refresh the report. If you used an existing agent, leave it in place; the other profiles remain visible in the report.
 
+## Task 5: Remove the Five Workshop Community Agents
+
+After completing the APEX checks, remove the five Lab 3 Community examples that are not needed for the Lab 4 health check. Discord marks these profiles as Community, so remove them from the database as `ADMIN` in Database Actions. This cleanup keeps `demo-help-desk`, which Lab 4 uses to verify the bot can read a Community agent.
+
+1. Open **Database Actions** > **SQL Worksheet** as `ADMIN`. Review the five profiles that will be removed:
+
+    ```sql
+    <copy>
+    SELECT owner_user_id, name
+    FROM admin.agent_profiles
+    WHERE owner_user_id = 'WORKSHOP_DEMO'
+      AND name IN (
+        'demo-cloud-research',
+        'demo-guia-oci',
+        'demo-investiga-datos',
+        'demo-study-coach',
+        'demo-tutor-sql'
+      )
+    ORDER BY name;
+    </copy>
+    ```
+
+    Confirm the result lists only the five workshop examples above.
+
+2. Run this statement as `ADMIN` to remove those five profiles:
+
+    ```sql
+    <copy>
+    DELETE FROM admin.agent_profiles
+    WHERE owner_user_id = 'WORKSHOP_DEMO'
+      AND name IN (
+        'demo-cloud-research',
+        'demo-guia-oci',
+        'demo-investiga-datos',
+        'demo-study-coach',
+        'demo-tutor-sql'
+      );
+
+    COMMIT;
+    </copy>
+    ```
+
+3. Confirm the five profiles are gone. This query should return no rows:
+
+    ```sql
+    <copy>
+    SELECT name
+    FROM admin.agent_profiles
+    WHERE owner_user_id = 'WORKSHOP_DEMO'
+      AND name IN (
+        'demo-cloud-research',
+        'demo-guia-oci',
+        'demo-investiga-datos',
+        'demo-study-coach',
+        'demo-tutor-sql'
+      );
+    </copy>
+    ```
+
+    The `demo-help-desk` profile remains available in Discord as a Community agent.
+
 ## Acknowledgements
 
 - Authors: Cyrce Salinas Rojas and Ilan Gómez Guerrero
