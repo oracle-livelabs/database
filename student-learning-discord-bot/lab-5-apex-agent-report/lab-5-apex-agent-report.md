@@ -194,14 +194,16 @@ After completing the APEX checks, remove the five Lab 3 Community examples that 
     WHERE owner_user_id = 'WORKSHOP_DEMO'
       AND name IN (
         'demo-cloud-research',
-        'demo-guia-oci',
-        'demo-investiga-datos',
+        'demo-oci-guide',
+        'demo-data-researcher',
         'demo-study-coach',
-        'demo-tutor-sql'
+        'demo-sql-tutor'
       )
     ORDER BY name;
     </copy>
     ```
+
+    ![Review the five Community agents selected for cleanup](./images/lab-5-29-review-community-agent-cleanup.png)
 
     Confirm the result lists only the five workshop examples above.
 
@@ -213,15 +215,17 @@ After completing the APEX checks, remove the five Lab 3 Community examples that 
     WHERE owner_user_id = 'WORKSHOP_DEMO'
       AND name IN (
         'demo-cloud-research',
-        'demo-guia-oci',
-        'demo-investiga-datos',
+        'demo-oci-guide',
+        'demo-data-researcher',
         'demo-study-coach',
-        'demo-tutor-sql'
+        'demo-sql-tutor'
       );
 
     COMMIT;
     </copy>
     ```
+
+    ![Delete five workshop Community agent profiles and confirm five rows were deleted](./images/lab-5-30-delete-community-agents.png)
 
 3. Confirm the five profiles are gone. This query should return no rows:
 
@@ -232,13 +236,15 @@ After completing the APEX checks, remove the five Lab 3 Community examples that 
     WHERE owner_user_id = 'WORKSHOP_DEMO'
       AND name IN (
         'demo-cloud-research',
-        'demo-guia-oci',
-        'demo-investiga-datos',
+        'demo-oci-guide',
+        'demo-data-researcher',
         'demo-study-coach',
-        'demo-tutor-sql'
+        'demo-sql-tutor'
       );
     </copy>
     ```
+
+    ![Verify the five workshop Community agent profiles were removed](./images/lab-5-31-verify-community-agent-cleanup.png)
 
     The `demo-help-desk` profile remains available in Discord as a Community agent.
 
