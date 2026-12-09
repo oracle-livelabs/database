@@ -20,21 +20,9 @@ In this lab, you will:
 ### Prerequisites
 
 - Completion of the workshop Introduction.
-- OCI Console permissions for Compute, VCN, and Autonomous Database.
-- A reserved public IPv4 address for Compute. Use it for Discord HTTPS and the IP certificate. You do not need a domain or DNS setup.
+- OCI Console permissions to create a Compute, VCN, and Autonomous Database.
 - A secure location for the SSH private key and wallet ZIP.
 - A region and compartment with service limits and capacity for these resources.
-
-### Architecture and Port Plan
-
-| Flow | Destination | Allowed source |
-| --- | --- | --- |
-| SSH administration | Compute TCP 22 | Your public IP with `/32` mask |
-| Public Discord endpoint | Compute TCP 80 and 443 | Internet; Nginx serves HTTP challenge files and HTTPS |
-| Bot traffic | Compute TCP 3000 | Nginx on the same host; do not allow it in OCI ingress rules |
-| Bot outbound calls | OpenRouter, Discord Gateway, ADB TLS | Compute host |
-
-Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 and proxies requests to the bot at `127.0.0.1:3000`.
 
 ## Task 1: Create Compute and Network Access
 
@@ -70,7 +58,7 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
 
     ![Open the security list attached to the subnet](./images/lab-1-09-open-security-list.png)
 
-8. Add an **Ingress Rule** for SSH from your administrator workstation. Use your current public IP with a `/32` mask. Do not use `0.0.0.0/0` for SSH.
+8. Add an **Ingress Rule** for SSH from your administrator workstation. Use your current public IP with a `/32` mask.
 
     ![Review ingress rules on the subnet security list](./images/lab-1-10-ingress-rules.png)
 
@@ -82,9 +70,7 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
     | Destination port range | `22` |
     | Description | `SSH from administrator workstation` |
 
-    This rule lets you administer the host. Discord does not use SSH. The screenshot shows an existing SSH rule from `0.0.0.0/0`; delete it, then add the `/32` rule above. TCP `80` and `443` may remain public for Nginx and Certbot. Keep port `3000` closed to the internet.
-
-    In Task 4, add these web rules:
+    Add these web rules:
 
     | Resource | Ingress rule | Purpose |
     | --- | --- | --- |
@@ -111,7 +97,33 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
 
 ## Task 2: Install Node.js and Host Tools
 
-1. On your workstation, open a terminal. Use the private key you downloaded in Task 1 and the instance reserved public IP. Replace both placeholders with the actual file name and IP. Keep the key private.
+1. Connect to the Compute host using either option below. Both use the private key and reserved public IP from Task 1. After connecting, run the remaining commands in the remote terminal.
+
+    **Option A: VS Code Remote - SSH (optional)**
+
+    1. In VS Code, install Microsoft's [Remote - SSH extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) if it is not already installed.
+
+        ![Microsoft Remote - SSH extension in the Visual Studio Code Marketplace](./images/lab-1-29-remote-ssh-marketplace.png)
+
+    2. Open the **Extensions** view and confirm **Remote - SSH** is installed. Then select **Remote Explorer** in the Activity Bar.
+
+        ![Remote - SSH installed and Remote Explorer available in the Activity Bar](./images/lab-1-30-remote-ssh-installed.png)
+
+    3. In **Remote Explorer**, select **New Remote** (the plus icon). Enter the SSH command below, replacing the private-key path and reserved public IP with the values from Task 1. Use the path syntax for your operating system.
+
+        ![New Remote control in the Remote Explorer panel](./images/lab-1-31-remote-explorer-new-host.png)
+
+        ```bash
+        <copy>
+        ssh -i ~/Downloads/YOUR_PRIVATE_KEY opc@YOUR_RESERVED_PUBLIC_IP
+        </copy>
+        ```
+
+    4. Save the connection in your user SSH configuration file, normally `~/.ssh/config`. In **Remote Explorer**, select the saved host under **SSH**. On the first connection, choose **Linux** if prompted and verify the host fingerprint for the instance before connecting.
+
+    5. In the connected VS Code window, select **Terminal > New Terminal** and confirm the prompt identifies the remote `opc` account. Later, select the saved host in **Remote Explorer** to reconnect without re-entering the command.
+
+    **Option B: Laptop terminal (macOS or Linux)**
 
     ```sh
     <copy>
@@ -120,39 +132,51 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
     </copy>
     ```
 
-    If you saved the key elsewhere, use its actual path. After the SSH command succeeds, verify that your prompt identifies the `opc` account on the Compute host.
+    If you saved the key elsewhere, use its actual path. After connecting, verify that your prompt identifies the `opc` account on the Compute host.
 
-2. From the SSH session, update Oracle Linux and install Nano and the ZIP utility.
+2. Install Nano and the ZIP utility.
 
     ```sh
     <copy>
-    sudo dnf update -y
     sudo dnf install -y nano unzip
     </copy>
     ```
 
-3. Install the system Node.js 24 module. Use the system executable for the bot service.
+3. Install the system Node.js 24 module.
 
     ```sh
     <copy>
     sudo dnf module reset -y nodejs
     sudo dnf module install -y nodejs:24
-    /usr/bin/node --version
-    /usr/bin/npm --version
+    node --version
+    npm --version
+    command -v node
     </copy>
     ```
 
-    Confirm that Node reports version 24. Do not install Node through NVM for this systemd service; the guide uses `/usr/bin/node`.
+    Confirm that Node reports version 24. Record the absolute path printed by `command -v node`; Lab 4's systemd `ExecStart` must use this path. Do not install Node through NVM because its path may not be available to the systemd service.
 
 ## Task 3: Create Autonomous Database and Download the Wallet
 
-1. In OCI Console, open **Oracle AI Database** > **Autonomous AI Database** and select **Create Autonomous AI Database**. Enter the database name and compartment. The first image shows the creation form with Lakehouse selected; choose **Transaction Processing** for this workshop, as shown in the second image. Select a supported version and a shape and storage that fit the workshop. Always Free capacity varies by region and tenancy.
+1. From within your Oracle Cloud environment, you will create an instance of the Autonomous AI Database service.
 
-    ![Autonomous AI Database creation form](./images/lab-1-14-database-create-form.png)
+    From the Cloud Dashboard, select the navigation menu icon in the upper left-hand corner, navigate to Oracle AI Database, and select Autonomous AI Database.
+    ![Choose Oracle AI database, Autonomos AI Database](./images/lab-1-27-select-adb.png)
+
+2. Click Create Autonomous AI Database.
+    ![Create Autonomos Database](./images/lab-1-28-click-create-autonomous-database.png)
+
+3. Enter or select these settings:
+
+    - **Workload type:** Transaction Processing
+    - **Always Free:** Turn on
+    - **Database version:** 26ai
+    - **ADMIN password:** Enter a strong password.
 
     ![Select the Transaction Processing workload for Autonomous AI Database](./images/lab-1-15-select-autonomous-db-workload.png)
 
-2. Set a database administrator password in your password manager. Start database creation and wait until the state is **Available**.
+
+    ![Select the Transaction Processing workload for Autonomous AI Database settings](./images/lab-1-15.1-select-autonomous-db-workload.png)
 
 3. Open the database details page, select **Database connection**, and download the instance wallet. Set a strong wallet password. Keep the downloaded ZIP on your workstation until you transfer it over SSH.
 
@@ -172,21 +196,18 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
     </copy>
     ```
 
-5. On Compute, extract the wallet into the protected directory. Keep the wallet ZIP in the bot directory. Restrict access to its owner.
+5. On Compute, extract the wallet into a private directory and restrict access to the ZIP and extracted files to their owner. Save the wallet password in your password manager.
 
     ```sh
     <copy>
     chmod 600 /home/opc/hackathon-bot/wallet.zip
+    install -d -m 700 /home/opc/hackathon-bot/wallet
     unzip -o /home/opc/hackathon-bot/wallet.zip \
       -d /home/opc/hackathon-bot/wallet
-    chmod 600 /home/opc/hackathon-bot/wallet.zip
     chmod 700 /home/opc/hackathon-bot/wallet
     chmod 600 /home/opc/hackathon-bot/wallet/*
-    ls -l /home/opc/hackathon-bot/wallet
     </copy>
     ```
-
-6. Confirm that the wallet contains `tnsnames.ora` and `ewallet.pem`. Save the wallet password in your password manager. Do not put the wallet or its password in the Object Storage package.
 
 ## Task 4: Configure HTTPS with Nginx and Certbot
 
@@ -249,7 +270,7 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
     </copy>
     ```
 
-    ![Configure the Nginx HTTP site and validate its configuration](./images/lab-1-18-configure-nginx-http-site.png)
+    ![Configure the Nginx HTTP site and validate its configuration](./images/lab-1-18-nginx-http-configuration.png)
 
 5. Test the HTTP challenge path. On Compute, create a test file and request it locally. From a computer outside OCI, request the same file by public IP. The response must not time out.
 
@@ -389,7 +410,7 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
     </copy>
     ```
 
-    ![Validate the HTTPS Nginx configuration and reload Nginx](./images/lab-1-24-validate-https-nginx-config.png)
+    ![Validate the HTTPS Nginx configuration and reload Nginx](./images/lab-1-24-validate-nginx-config.png)
 
 10. Add a deploy hook so Nginx reloads after Certbot renews the short-lived certificate. Then test renewal and confirm the Certbot timer is active.
 
@@ -401,10 +422,12 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
     systemctl reload nginx
     EOF
     sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
-    sudo /snap/bin/certbot renew --dry-run
+    sudo /snap/bin/certbot renew --dry-run --no-random-sleep-on-renew
     sudo snap services certbot
     </copy>
     ```
+
+    Certbot may add a randomized delay to non-interactive renewal runs. The option above skips that delay for this dry run; the enabled timer continues to handle scheduled renewals.
 
     ![Test Certbot renewal and confirm the renewal timer](./images/lab-1-25-test-certbot-renewal.png)
 
@@ -418,12 +441,17 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
     <copy>
     node --version
     npm --version
+    command -v node
     sudo systemctl is-active nginx
     sudo nginx -t
     test -r /home/opc/hackathon-bot/wallet/tnsnames.ora
     test -r /home/opc/hackathon-bot/wallet/ewallet.pem
     </copy>
     ```
+
+    Confirm Node.js reports version 24, Nginx is active, and its configuration test succeeds. Record the path printed by `command -v node`; Lab 4's `ExecStart` must use it. The wallet file checks return silently when both files are readable.
+
+    ![Verify Node.js, npm, Nginx, and wallet files on the Compute host](./images/lab-1-26-check-host-foundation.png)
 
 2. From your workstation, replace `YOUR_PUBLIC_IP` and test HTTPS:
 
@@ -433,7 +461,7 @@ Keep Compute TCP 3000 closed to the internet. Nginx accepts HTTPS on port 443 an
     </copy>
     ```
 
-    Expect a `502` until Lab 2 starts the bot. A TLS result of `0` confirms the certificate.
+    Before Lab 2 starts the bot, expect HTTP `502`: Nginx is responding, but its local bot service is not running yet. A TLS result of `0` confirms that certificate validation succeeded.
 
 3. Continue to Lab 2. After the bot starts on port 3000, Nginx will proxy requests to it.
 

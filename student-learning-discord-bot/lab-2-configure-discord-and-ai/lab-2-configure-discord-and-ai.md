@@ -18,15 +18,12 @@ In this lab, you will:
 ### Prerequisites
 
 - Finish Lab 1. You need system Node.js 24, SSH access, a reserved IP, and a valid IP certificate.
-- The hackathon-bot ZIP in OCI Object Storage
 - Discord Developer Portal access and a private test server.
 - An OpenRouter API key and model name available to your account.
 
 ## Task 1: Download and Inspect the Bot Package
 
-1. Open the hackathon-bot ZIP link. Anyone with this link can download the file.
-
-2. Download the package to the Compute host with the Object Storage PAR.
+1. Download the package to the Compute host with the Object Storage PAR.
 
     ```sh
     <copy>
@@ -35,17 +32,9 @@ In this lab, you will:
     </copy>
     ```
 
-3. Inspect the archive before extraction. Confirm its top-level folder is `hackathon-bot/`. Inside that folder, confirm it contains `.env.sample`, `LICENSE`, package files, `app.js`, `agents/`, `db/`, `livelabs/`, `scripts/`, and `data/livelabs/workshops.csv`. Confirm it does not contain `.env`, wallets, keys, credentials, or `node_modules`.
+    The Lab 5 package must include `hackathon-bot/scripts/workshop-agent-report.sql`. If it is missing, use the updated workshop package before continuing to Lab 5.
 
-    ```sh
-    <copy>
-    unzip -l /tmp/hackathon-bot.zip
-    </copy>
-    ```
-
-    ![Download the bot ZIP from OCI Object Storage and inspect its contents](./images/lab-2-01-download-inspect-bot-package.png)
-
-4. Extract the package into `/home/opc`. Because the ZIP already contains the `hackathon-bot/` folder, this places the files directly in `/home/opc/hackathon-bot` and preserves the wallet directory from Lab 1. Install production dependencies and create a private environment file.
+2. Extract the package into `/home/opc`. Because the ZIP already contains the `hackathon-bot/` folder, this places the files directly in `/home/opc/hackathon-bot` and preserves the wallet directory from Lab 1. Install production dependencies and create a private environment file.
 
     ```sh
     <copy>
@@ -57,8 +46,6 @@ In this lab, you will:
     chmod 600 .env
     </copy>
     ```
-
-    Keep the original `.env.sample` unchanged. Keep `.env` on Compute. Do not add it to the asset ZIP.
 
 ## Task 2: Create and Install a Discord Application
 
@@ -95,7 +82,7 @@ In this lab, you will:
     - **Scopes:** `applications.commands`, `bot`
     - **Permissions:** **View Channels**, **Send Messages**, **Read Message History**, **Attach Files**
 
-    Remove every other permission, including **Ban Members** and **Create Polls**, then select **Save Changes**.
+    Then select **Save Changes**.
 
     ![Configure the Guild Install scopes and permissions](./images/lab-2-10-configure-guild-install.png)
 
@@ -119,17 +106,15 @@ In this lab, you will:
 
     - Review the authorization page. It should request **View Channels**, **Send Messages**, **Read Message History**, and **Attach Files** only. If you see another permission, close the dialog and remove it from the **Installation** settings. Save the change, then reopen the install link.
 
-        ![Review the requested bot permissions before authorization](./images/lab-2-15-authorize-bot-permissions.png)
-
     - When the permissions match Step 8, select **Authorize**, complete the verification prompt, and confirm that the bot appears in the server member list.
 
 10. Edit `.env` on Compute. Add the application ID, bot token, application public key, and port. Do not put credential values in workshop notes, chat, or the asset ZIP.
 
     ```text
     <copy>
-    APP_ID=
-    DISCORD_TOKEN=
-    PUBLIC_KEY=
+    APP_ID=...
+    DISCORD_TOKEN=...
+    PUBLIC_KEY=...
     PORT=3000
     </copy>
     ```
@@ -184,27 +169,13 @@ In this lab, you will:
     </copy>
     ```
 
-11. Add the OpenRouter settings. Replace `YOUR_OPENROUTER_API_KEY` with the key copied in Step 9. Keep the key on the same line as the variable name and do not add spaces around `=`.
+11. Add the OpenRouter settings. Replace `YOUR_OPENROUTER_API_KEY` with the key copied in Step 9.
 
     ```text
     <copy>
-    OPENROUTER_API_KEY=YOUR_OPENROUTER_API_KEY
-    OPENROUTER_MODEL=openrouter/free
-    OPENROUTER_STUDY_MODEL=
-    OPENROUTER_DATETIME_TIMEZONE=America/Mexico_City
-    OPENROUTER_AGENT_DATA_COLLECTION=deny
+    YOUR_OPENROUTER_API_KEY=...
     </copy>
     ```
-
-    | Variable | Required | Purpose |
-    | --- | --- | --- |
-    | `OPENROUTER_API_KEY` | Yes | Authenticates the bot with OpenRouter. Treat it as a secret and never place it in screenshots, workshop notes, or chat. |
-    | `OPENROUTER_MODEL` | Yes | Sets the default model for the bot's AI requests. `openrouter/free` routes each request to a compatible free model available at that time. |
-    | `OPENROUTER_STUDY_MODEL` | No | Overrides the model used by `/study`. Leave it empty to use `OPENROUTER_MODEL`. |
-    | `OPENROUTER_DATETIME_TIMEZONE` | No | Sets the IANA timezone used by the bot's datetime tool. Replace the example with your timezone if needed. An invalid value falls back to `America/New_York`. |
-    | `OPENROUTER_AGENT_DATA_COLLECTION` | No | Controls provider eligibility for `/agent`. Keep `deny` unless you have reviewed and accepted a provider's data policy. Any other value is treated as `deny`. |
-
-    The data-collection setting applies to `/agent`. The bot uses `OPENROUTER_MODEL` for other AI features, including memory in Lab 3; there is no separate memory-model setting. With `deny`, some free-model requests may have fewer compatible providers.
 
 12. Save `.env`, then confirm its permissions.
 
@@ -214,8 +185,6 @@ In this lab, you will:
     stat -c '%a %U %n' /home/opc/hackathon-bot/.env
     </copy>
     ```
-
-    Expect mode `600` and owner `opc`. Do not print or screenshot the file contents.
 
 ## Task 4: Register Commands and Start the Bot
 
@@ -265,10 +234,6 @@ In this lab, you will:
 7. Run `/ask` in the test server with a short learning question. Confirm that the bot replies.
 
 8. Stop the foreground process with `Ctrl+C`. Lab 4 will run the bot under systemd.
-
-## Data Handling Checkpoint
-
-The bot sends prompts to OpenRouter. In Lab 3, it can also save non-sensitive preferences as private notes in Autonomous Database and use them as context for later replies in that same channel. Use the `/memory` command to review or delete your notes. Do not use private information in this workshop. Server replies are visible to channel members, and uploaded files are processed for the current request rather than stored permanently by the bot.
 
 ## Acknowledgements
 

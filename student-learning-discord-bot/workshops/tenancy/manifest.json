@@ -38,6 +38,12 @@
             "filename": "../../lab-4-deploy-and-verify/lab-4-deploy-and-verify.md"
         },
         {
+            "title": "Lab 5: Build an APEX Report for Discord Agents",
+            "description": "Create an APEX workspace and report, then verify that a Discord agent edit appears in the same database row.",
+            "type": "livelabs",
+            "filename": "../../lab-5-apex-agent-report/lab-5-apex-agent-report.md"
+        },
+        {
             "title": "Need Help?",
             "description": "Find help with LiveLabs workshop issues.",
             "filename": "https://livelabs.oracle.com/cdn/common/labs/need-help/need-help-livelabs.md"
