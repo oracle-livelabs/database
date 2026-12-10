@@ -2,7 +2,7 @@
 
 ## About This Workshop
 
-Learn how to add keyword and semantic search to JSON movie data with Oracle Database API for MongoDB. Use SQL and `mongosh` with the same `MOVIES` collection. Load an in-database ONNX model. Generate summary embeddings and create text and vector indexes. Then compare keyword, fuzzy, semantic, filtered, and combined searches.
+Learn how to add keyword and semantic search to JSON movie data with Oracle Database API for MongoDB. Use SQL and `mongosh` with the same `MOVIES` collection. Load an in-database ONNX model. Generate summary embeddings and create text and vector indexes. Then compare keyword, semantic, filtered, and combined searches.
 
 The workshop follows an incremental path. First, access a LiveLabs Sandbox or OCI tenancy and connect through SQL and the MongoDB API. Next, prepare the movie data and create search indexes. Finally, search movie summaries by meaning and combine keyword and vector results.
 
@@ -33,7 +33,7 @@ In this workshop, you will:
 - Load and verify an in-database ONNX embedding model
 - Add summary embeddings to movie documents
 - Create text and vector search indexes through the MongoDB API
-- Compare exact, multi-term, and fuzzy keyword searches
+- Compare exact and multi-term keyword searches
 - Run semantic searches with filters and sorting
 - Combine keyword and vector result sets
 
@@ -61,5 +61,5 @@ You are ready to start with the Get Started lab for your environment.
 ## Acknowledgements
 
 - **Author** - Gael Palomino
-- **Last Updated By/Date** - Gael Palomino, August 2026
+- **Last Updated By/Date** - Gael Palomino, December 2026
 - **Source** - [Search Examples using Oracle AI Database API for MongoDB](https://blogs.oracle.com/autonomous-ai-database/search-examples-using-oracle-ai-database-api-for-mongodb)

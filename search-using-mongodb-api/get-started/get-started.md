@@ -23,6 +23,8 @@ In this lab, you will:
 - The OCI and database credentials shown under **View Login Info**
 - A supported web browser
 
+> **Note:** LiveLabs provisions your Autonomous AI Database with the MongoDB API enabled and network access configured. You do not need to enable the API or change access rules. Access control lists (ACLs) define which clients or networks may connect. For background on this setup, see [Oracle's MongoDB API setup guide](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/mongo-using-oracle-database-api-mongodb.html).
+
 ## Task 1: Access the OCI Console
 
 1. Return to your LiveLabs reservation and select **View Login Info**.
@@ -48,11 +50,13 @@ In this lab, you will:
 
 1. Open the OCI navigation menu, select **Governance & Administration**, and then select **Tenancy Explorer**.
 
+    ![OCI navigation menu with Governance & Administration selected and Tenancy Explorer highlighted under Tenancy Management](./images/open-tenancy-explorer.png)
+
 2. In the compartment picker, select the compartment assigned to your LiveLabs Sandbox.
 
 3. Select the compartment name to open its details page. Confirm that the OCI Console region matches the region assigned to your sandbox.
 
-    The page may display a `Resource Not Found` or authorization error. You can ignore this message; for this lab, you only need to open the compartment details before launching Cloud Shell in the next step.
+    The page may display a `Resource Not Found` or authorization error. You can ignore this message. Open the compartment details, then launch Cloud Shell in the next step.
 
 4. In the OCI Console header, select the **Cloud Shell** icon, then select **Cloud Shell**. Wait until the terminal prompt appears before continuing.
 
@@ -94,13 +98,61 @@ In this lab, you will:
 
     If you want to learn more, see [AI Vector Search Overview](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/overview-ai-vector-search.html).
 
-3. Open the OCI navigation menu. Select **Storage**, then **Buckets**. Select the workshop compartment. Create or open a bucket for the model. Upload the extracted `multilingual_e5_base.onnx` file, not the ZIP archive.
+3. Open the OCI navigation menu. Select **Storage**, then **Buckets**.
 
     ![OCI navigation menu with Storage and Buckets highlighted](./images/open-object-storage-buckets.png)
 
-4. Open the menu for `multilingual_e5_base.onnx` and select **Create Pre-Authenticated Request**. Allow **Object Read** access. Set an expiry date after your workshop session, then copy the PAR URL.
+4. Before you create your bucket, check that you are working in your own sandbox. On the **Buckets** page, look under **Applied filters** and check the **Compartment** value. Compare it with the **Compartment** listed in your LiveLabs **View Login Info**.
 
-5. Keep the PAR URL available. In Lab 1, replace `<multilingual-e5-base-onnx-model-url>` with this URL so Autonomous AI Database can load the model.
+    If they match, you are ready to continue. If a different compartment is selected, use the **Compartment** filter to select the one supplied for your sandbox. The screenshot highlights where to look; your compartment name will be different.
+
+    ![OCI Buckets page with the Compartment filter highlighted and the numeric portion of the example compartment name blurred](./images/verify-sandbox-compartment.png)
+
+    An empty bucket list is normal here. You will create your bucket in the next step.
+
+5. Create a bucket to hold your embedding model. On the **Buckets** page, select **Create bucket**. In the **Bucket name** field, enter a unique name for your bucket.
+
+    Leave the remaining settings at their defaults. You do not need to change the storage tier or enable any additional options for this lab.
+
+    ![OCI Create bucket page with the Bucket name field filled in, default settings unchanged, and an arrow pointing to the Create bucket button](./images/create-model-bucket.png)
+
+    Select **Create bucket** at the bottom of the page. When creation finishes, continue to the next step to upload your model.
+
+6. In the **Buckets** list, select the name of the bucket you just created. Open **Objects**, then select **Upload objects** (or **Upload**, depending on your Console layout).
+
+    In the upload panel, look for the area where you can drop a file or select one from your computer. Drag the extracted `multilingual_e5_base.onnx` file into this area, or use the file-selection link to browse to it. Select the `.onnx` file, not the ZIP archive you downloaded. If you only see the ZIP archive, extract it on your computer first. Then return here to select the model file.
+
+    Leave the optional **Object name prefix** field blank so the object keeps the name `multilingual_e5_base.onnx`. You do not need to enter a namespace or add response headers or metadata for this lab. If the panel offers a **Storage tier** setting, use **Standard** and leave the other upload settings at their defaults.
+
+    After selecting or dropping the file, check that `multilingual_e5_base.onnx` appears under **File upload**. Select **Next** to continue to **Review and upload files**. Review the file list before starting the upload.
+
+    ![OCI Review and upload files page showing the E5-base ONNX model and the highlighted Upload objects button](./images/review-model-upload.png)
+
+    Select **Upload objects** to start the upload. Watch the progress bar and wait until the upload completes, then select **Close**.
+
+7. Open **Objects** inside your bucket and look for `multilingual_e5_base.onnx`.
+
+    ![OCI bucket details with the Objects tab selected, the E5-base ONNX model listed, its options menu at the right, and the Last modified date blurred](./images/find-model-object.png)
+
+    Open the file's options menu (three dots), then select **Create pre-authenticated request**.
+
+    A pre-authenticated request (PAR) gives Autonomous AI Database a time-limited link to download your model. You do not need to make the bucket public.
+
+    In the **Create pre-authenticated request** form, set the following:
+
+    - **Name**: Enter a unique name for your request.
+    - **Pre-authenticated request target**: Select **Object** to limit the link to this model file.
+    - **Object name**: Confirm that it matches the model file you uploaded, `multilingual_e5_base.onnx`.
+    - **Access type**: Select **Permit object reads**. The database only needs to download the model, so do not enable writes.
+    - **Expiration**: Choose a date and time after you plan to finish the workshop. The Console displays expiration times in UTC.
+
+    ![OCI Create pre-authenticated request form with a request name, Object selected as the target, the E5-base ONNX object name, and the Create pre-authenticated request button highlighted](./images/create-model-par.png)
+
+    Select **Create pre-authenticated request**. In the confirmation window, copy the complete **Pre-authenticated request URL** before selecting **Close**. OCI shows this URL only once. If you close the window without copying it, create a new request.
+
+    Keep the URL private. Anyone with the link can read the model until the request expires. Do not include it in shared screenshots or public repositories.
+
+8. Keep the PAR URL available. In Lab 1, replace `<multilingual-e5-base-onnx-model-url>` with this URL so Autonomous AI Database can load the model.
 
 ## Task 5: Retrieve the MongoDB API connection string
 
@@ -133,14 +185,18 @@ Check the official MongoDB download website for latest versions and instructions
 2. Create a directory for MongoDB Shell and change to that directory.
 
     ```bash
+    <copy>
     mkdir -p $HOME/mongosh
     cd $HOME/mongosh
+    </copy>
     ```
 
 3. Check the Cloud Shell processor architecture.
 
     ```bash
+    <copy>
     uname -m
+    </copy>
     ```
 
     Use `x86_64` for an Intel or AMD Cloud Shell. Use `aarch64` for an ARM Cloud Shell.
@@ -150,31 +206,41 @@ Check the official MongoDB download website for latest versions and instructions
     For `x86_64`:
 
     ```bash
+    <copy>
     curl -L https://downloads.mongodb.com/compass/mongosh-2.9.2-linux-x64.tgz -o mongosh.tgz
+    </copy>
     ```
 
     For `aarch64`:
 
     ```bash
+    <copy>
     curl -L https://downloads.mongodb.com/compass/mongosh-2.9.2-linux-arm64.tgz -o mongosh.tgz
+    </copy>
     ```
 
 5. Extract the archive.
 
     ```bash
+    <copy>
     tar -xzf mongosh.tgz --strip-components=1
+    </copy>
     ```
 
 6. Add MongoDB Shell to `PATH` for the current Cloud Shell session.
 
     ```bash
+    <copy>
     export PATH="$HOME/mongosh/bin:$PATH"
+    </copy>
     ```
 
 7. Verify the installation.
 
     ```bash
+    <copy>
     mongosh --version
+    </copy>
     ```
 
 8. Confirm that the command returns version `2.9.2`. An `Exec format error` means you downloaded the wrong architecture. Download and extract the other archive, then retry. If you close Cloud Shell, run the `export PATH` command again after reopening it.
@@ -205,7 +271,9 @@ Check the official MongoDB download website for latest versions and instructions
 5. In Cloud Shell, run `mongosh` followed by your completed connection string in single quotation marks.
 
     ```bash
+    <copy>
     mongosh 'mongodb://ADMIN:<encoded-password>@<adb-host>:27017/admin?authMechanism=PLAIN&authSource=$external&ssl=true&retryWrites=false&loadBalanced=true'
+    </copy>
     ```
 
     Replace `<encoded-password>` and `<adb-host>` with the values from your sandbox. Keep the entire command on one line. Single quotation marks prevent Cloud Shell from interpreting `$external` as a shell variable.
@@ -217,7 +285,9 @@ Check the official MongoDB download website for latest versions and instructions
 1. At the MongoDB Shell prompt, send a ping command.
 
     ```javascript
+    <copy>
     db.runCommand({ ping: 1 })
+    </copy>
     ```
 
 2. Confirm that the result contains:
@@ -229,8 +299,10 @@ Check the official MongoDB download website for latest versions and instructions
 3. Display the current database name and the available collections.
 
     ```javascript
+    <copy>
     db.getName()
     show collections
+    </copy>
     ```
 
 4. Confirm that the current database is `admin`. The collection list can be empty because Lab 1 loads the `MOVIES` collection.
@@ -249,4 +321,4 @@ You are ready to proceed to Lab 1, where you load and verify the movie search en
 ## Acknowledgements
 
 - **Author** - Gael Palomino
-- **Last Updated By/Date** - Gael Palomino, September 2026
+- **Last Updated By/Date** - Gael Palomino, December 2026

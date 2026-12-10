@@ -22,23 +22,27 @@ In this lab, you will:
 
 ## Task 1: Generate a semantic query vector
 
-1. Return to the connected MongoDB shell.
+1. Return to the connected MongoDB shell. Keep the account and schema you used in Lab 2.
 
 2. Run the following code. Pass the `$sql` stage directly to `aggregate()`. `VECTOR_SERIALIZE` returns the embedding as text. `JSON.parse` turns it into the array that `$vectorSearch` requires.
 
     ```javascript
+    <copy>
     const queryVector1 = JSON.parse(
       db.MOVIES.aggregate({
         $sql:
           "SELECT VECTOR_SERIALIZE(VECTOR_EMBEDDING(MULTILINGUAL_E5_BASE USING 'a team of heroes working together to protect others' AS data)) FROM dual"
       }).next().DATA
     );
+    </copy>
     ```
 
 3. Confirm that `queryVector1` contains the expected number of dimensions. The MongoDB API returns the SQL scalar in the `DATA` property.
 
     ```javascript
+    <copy>
     queryVector1.length;
+    </copy>
     ```
 
     The result is:
@@ -54,6 +58,7 @@ In this lab, you will:
 1. Run the following vector search:
 
     ```javascript
+    <copy>
     db.MOVIES.aggregate([
       {
         $vectorSearch: {
@@ -74,63 +79,67 @@ In this lab, you will:
         }
       }
     ]);
+    </copy>
     ```
 
-    Example result:
+    Result:
 
     ```javascript
     [
       {
-        title: 'Saving Private Ryan',
-        year: 1998,
-        genre: [ 'War', 'Drama', 'Action' ],
-        main_subject: 'Invasion of Normandy'
-      },
-      {
-        title: 'Avengers: Infinity War',
-        year: 2018,
-        genre: [ 'Action', 'Sci-Fi', 'Adventure' ],
-        main_subject: 'genocide'
-      },
-      {
-        title: 'Avengers: Endgame',
-        year: 2019,
-        genre: [ 'Action', 'Adventure' ],
-        main_subject: null
-      },
-      {
-        title: 'Suicide Squad',
-        year: 2016,
-        genre: [ 'Sci-Fi', 'Action', 'Adventure', 'Crime', 'Fantasy' ],
-        main_subject: null
+        title: 'We Are Legion',
+        year: 2012,
+        genre: [ 'Documentary' ],
+        main_subject: 'Internet'
       },
       {
         title: 'The Avengers',
         year: 2012,
         genre: [ 'Action', 'Sci-Fi', 'Adventure' ],
         main_subject: 'alien invasion'
+      },
+      {
+        title: 'Mercenaries',
+        year: 2014,
+        genre: [ 'Drama', 'Action' ],
+        main_subject: null
+      },
+      {
+        title: 'Las Meninas',
+        year: 2008,
+        genre: [ 'Unknown' ],
+        main_subject: null
+      },
+      {
+        title: 'X2',
+        year: 2003,
+        genre: [ 'Action', 'Sci-Fi', 'Fantasy' ],
+        main_subject: null
       }
     ]
     ```
 
-    `Saving Private Ryan` can appear even though it is not an Avengers movie. Its summary may describe people working together on a dangerous mission. Semantic search can match that meaning without matching the query's exact words.
+    `We Are Legion` appears even though it is a documentary, not an Avengers movie. Its summary describes the Anonymous collective, which can relate to the query's idea of people acting together. Semantic search compares meaning in the summaries rather than requiring an exact title match.
 
 2. Identify at least one result whose title does not contain the query terms. Use its genre or `main_subject` to explain why its summary could still be semantically relevant.
 
 3. Generate a second query embedding with `$sql`:
 
     ```javascript
+    <copy>
     const queryVector2 = JSON.parse(
       db.MOVIES.aggregate({
         $sql:
           "SELECT VECTOR_SERIALIZE(VECTOR_EMBEDDING(MULTILINGUAL_E5_BASE USING 'an ordinary person rising to the occasion and becoming a hero' AS data)) FROM dual"
       }).next().DATA
     );
+    </copy>
     ```
 
 4. Run the complete vector search with `queryVector2`:
 
     ```javascript
+    <copy>
     db.MOVIES.aggregate([
       {
         $vectorSearch: {
@@ -151,12 +160,19 @@ In this lab, you will:
         }
       }
     ]);
+    </copy>
     ```
 
-    Example result:
+    Result:
 
     ```javascript
     [
+      {
+        title: 'Las Meninas',
+        year: 2008,
+        genre: [ 'Unknown' ],
+        main_subject: null
+      },
       {
         title: 'The Hero',
         year: 2017,
@@ -164,27 +180,21 @@ In this lab, you will:
         main_subject: null
       },
       {
-        title: 'No Ordinary Hero',
-        year: 2013,
-        genre: [ 'Comedy', 'Drama' ],
+        title: 'O Lucky Man!',
+        year: 1973,
+        genre: [ 'Fantasy', 'Comedy' ],
         main_subject: null
       },
       {
-        title: 'Just Say Hi',
-        year: 2013,
-        genre: [ 'Unknown' ],
-        main_subject: null
+        title: 'Independence Day',
+        year: 1996,
+        genre: [ 'Thriller', 'Sci-Fi', 'Horror', 'Action' ],
+        main_subject: 'aviation'
       },
       {
-        title: '6 Below: Miracle on the Mountain',
-        year: 2017,
-        genre: [ 'Thriller', 'Drama', 'Biography', 'Adventure' ],
-        main_subject: null
-      },
-      {
-        title: "Being Elmo: A Puppeteer's Journey",
-        year: 2011,
-        genre: [ 'Documentary' ],
+        title: 'An Officer and a Gentleman',
+        year: 1982,
+        genre: [ 'Romance', 'Drama' ],
         main_subject: null
       }
     ]
@@ -199,6 +209,7 @@ This task adds a metadata filter to semantic search. Think of `$match` as an int
 1. Run the complete aggregation below. The `$match` stage retains selected genres after vector search:
 
     ```javascript
+    <copy>
     db.MOVIES.aggregate([
       {
         $vectorSearch: {
@@ -226,17 +237,18 @@ This task adds a metadata filter to semantic search. Think of `$match` as an int
         }
       }
     ]);
+    </copy>
     ```
 
-    Example result:
+    Result:
 
     ```javascript
     [
       {
-        title: 'Saving Private Ryan',
-        year: 1998,
-        genre: [ 'War', 'Drama', 'Action' ],
-        main_subject: 'Invasion of Normandy'
+        title: 'Mercenaries',
+        year: 2014,
+        genre: [ 'Drama', 'Action' ],
+        main_subject: null
       }
     ]
     ```
@@ -246,6 +258,7 @@ This task adds a metadata filter to semantic search. Think of `$match` as an int
 3. Run the following complete aggregation to sort the semantic results by year:
 
     ```javascript
+    <copy>
     db.MOVIES.aggregate([
       {
         $vectorSearch: {
@@ -267,17 +280,30 @@ This task adds a metadata filter to semantic search. Think of `$match` as an int
         }
       }
     ]);
+    </copy>
     ```
 
-    Example result:
+    Result:
 
     ```javascript
     [
       {
-        title: 'Saving Private Ryan',
-        year: 1998,
-        genre: [ 'War', 'Drama', 'Action' ],
-        main_subject: 'Invasion of Normandy'
+        title: 'X2',
+        year: 2003,
+        genre: [ 'Action', 'Sci-Fi', 'Fantasy' ],
+        main_subject: null
+      },
+      {
+        title: 'Las Meninas',
+        year: 2008,
+        genre: [ 'Unknown' ],
+        main_subject: null
+      },
+      {
+        title: 'We Are Legion',
+        year: 2012,
+        genre: [ 'Documentary' ],
+        main_subject: 'Internet'
       },
       {
         title: 'The Avengers',
@@ -286,21 +312,9 @@ This task adds a metadata filter to semantic search. Think of `$match` as an int
         main_subject: 'alien invasion'
       },
       {
-        title: 'Suicide Squad',
-        year: 2016,
-        genre: [ 'Sci-Fi', 'Action', 'Adventure', 'Crime', 'Fantasy' ],
-        main_subject: null
-      },
-      {
-        title: 'Avengers: Infinity War',
-        year: 2018,
-        genre: [ 'Action', 'Sci-Fi', 'Adventure' ],
-        main_subject: 'genocide'
-      },
-      {
-        title: 'Avengers: Endgame',
-        year: 2019,
-        genre: [ 'Action', 'Adventure' ],
+        title: 'Mercenaries',
+        year: 2014,
+        genre: [ 'Drama', 'Action' ],
         main_subject: null
       }
     ]
@@ -315,6 +329,7 @@ Combining both branches broadens search. Keyword search finds exact title matche
 1. Run the following aggregation. The first branch searches titles, and `$unionWith` appends the vector-search results from the same collection:
 
     ```javascript
+    <copy>
     db.MOVIES.aggregate([
       {
         $search: {
@@ -358,25 +373,26 @@ Combining both branches broadens search. Keyword search finds exact title matche
       },
       { $sort: { year: 1 } }
     ]);
+    </copy>
     ```
 
-    Example result:
+    Result:
 
     ```javascript
     [
-      { title: 'Saving Private Ryan', year: 1998, source: 'vector' },
-      { title: 'The Avengers', year: 2012, source: 'vector' },
+      { title: 'X2', year: 2003, source: 'vector' },
+      { title: 'Las Meninas', year: 2008, source: 'vector' },
+      { title: 'We Are Legion', year: 2012, source: 'vector' },
       { title: 'The Avengers', year: 2012, source: 'text' },
+      { title: 'The Avengers', year: 2012, source: 'vector' },
+      { title: 'Mercenaries', year: 2014, source: 'vector' },
       { title: 'Avengers: Age of Ultron', year: 2015, source: 'text' },
-      { title: 'Suicide Squad', year: 2016, source: 'vector' },
-      { title: 'Avengers: Infinity War', year: 2018, source: 'vector' },
       { title: 'Avengers: Infinity War', year: 2018, source: 'text' },
-      { title: 'Avengers: Endgame', year: 2019, source: 'vector' },
       { title: 'Avengers: Endgame', year: 2019, source: 'text' }
     ]
     ```
 
-    Duplicate titles are expected when both branches find the same movie. Keeping both rows shows that keyword and semantic search can independently find one document.
+    Both branches can return the same movie, so a title can appear twice. Keeping both rows shows that keyword and semantic search can independently find one document.
 
 2. Use the `source` field to identify which branch returned each document.
 
@@ -407,5 +423,5 @@ You can now apply these MongoDB API search patterns to your own JSON collections
 ## Acknowledgements
 
 - **Author** - Gael Palomino
-- **Last Updated By/Date** - Gael Palomino, August 2026
+- **Last Updated By/Date** - Gael Palomino, December 2026
 - **Source** - [Search Examples using Oracle AI Database API for MongoDB](https://blogs.oracle.com/autonomous-ai-database/search-examples-using-oracle-ai-database-api-for-mongodb)
