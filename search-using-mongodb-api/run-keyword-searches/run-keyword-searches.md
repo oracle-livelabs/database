@@ -160,26 +160,7 @@ In this lab, you will:
     </copy>
     ```
 
-    Both indexes should show `status: 'READY'` and `queryable: true` before you continue:
-
-    Result:
-
-    ```javascript
-    [
-      {
-        fullName: '$ora:MOVIES.title_idx',
-        name: 'title_idx',
-        status: 'READY',
-        queryable: true
-      },
-      {
-        fullName: '$ora:MOVIES.summary_vec_idx',
-        name: 'summary_vec_idx',
-        status: 'READY',
-        queryable: true
-      }
-    ]
-    ```
+    Both indexes should show `status: 'READY'` and `queryable: true` before you continue.
 
     ![Captured mongosh output lists title_idx and summary_vec_idx on MOVIES, both with READY status and queryable set to true.](images/verify-search-indexes.jpg)
 
