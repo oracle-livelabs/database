@@ -67,6 +67,8 @@ You do not need to provision a separate MongoDB server. Oracle AI Database API f
 
 7. For this new, disposable workshop database, under **Network access**, select **Secure access from allowed IPs and VCNs only**. Set **IP notation type** to **CIDR block** and enter `0.0.0.0/0` in **Values**. This includes both your browser and the client running `mongosh`, without adding individual IP addresses.
 
+    **Note:** The MongoDB API cannot be enabled without network access controls. Configure an ACL as shown above, or use a private endpoint.
+
     **Workshop-only setting:** `0.0.0.0/0` allows connections from every IPv4 address. Database authentication and TLS are still required. Use this setting only for a disposable instance with no sensitive data, not a production or shared database. Remove the broad rule or delete the dedicated instance when you finish. For restricted access or an existing database, follow **Task 4** instead.
 
     ![Network access section with allowed IPs and VCNs selected, CIDR block as the notation type, and 0.0.0.0/0 entered in Values](./images/configure-ajd-network-access.jpg)
