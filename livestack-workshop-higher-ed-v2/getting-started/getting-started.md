@@ -33,26 +33,26 @@ Estimated Time: **5 minutes**
 3. In **My Reservations**, select **Launch Workshop**.
 4. Select **View Login Info** and keep the database credentials available for the next task.
 
-    ![Reservation Information dialog showing the login, password, and Login URL rows](images/reservation-login-info.svg " ")
+    ![Reservation Information dialog showing the login, password, and Login URL rows](images/reservation-login-info.png " ")
 
 ## Task 2: Open SQL Worksheet
 
 1. In the **Reservation Information** dialog, confirm that **1 - Login** shows `LLUSER`.
 2. Select **Copy** for **2 - Password**.
 
-    ![Reservation Information dialog with the Copy button highlighted for the Password row](images/reservation-login-copy-password.svg " ")
+    ![Reservation Information dialog with the Copy button highlighted for the Password row](images/reservation-login-copy-password.png " ")
 
 3. Select **Open Link** for **3 - Login URL**.
 
-    ![Reservation Information dialog with the Open Link button highlighted for the Login URL row](images/reservation-login-open-link.svg " ")
+    ![Reservation Information dialog with the Open Link button highlighted for the Login URL row](images/reservation-login-open-link.png " ")
 
 4. On the Database Actions sign-in page, confirm that **Username** shows `LLUSER`, paste the reservation password, and select **Sign in**.
 
-    ![Database Actions login screen showing LLUSER as the selected username](images/database-actions-login-main-user.svg " ")
+    ![Database Actions login screen showing LLUSER as the selected username](images/database-actions-login-main-user.png " ")
 
 5. Select **Development**, then select **SQL** from the tools menu.
 
-    ![Database Actions tools page with Development selected and SQL highlighted](images/database-actions-development-sql.svg " ")
+    ![Database Actions tools page with Development selected and SQL highlighted](images/database-actions-development-sql.png " ")
 
 6. Run this check in SQL Worksheet:
 

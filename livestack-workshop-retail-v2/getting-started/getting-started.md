@@ -43,7 +43,7 @@ Open the prepared workshop resources and sign-in details from your LiveLabs rese
 
 4. Select **View Login Info** and keep the database credentials available for the next task.
 
-    ![Reservation Information dialog showing Login, Password, and Login URL rows](images/reservation-login-info.svg " ")
+    ![Reservation Information dialog showing Login, Password, and Login URL rows](images/reservation-login-info.png " ")
 
     *Figure 1: The Reservation Information dialog shows the `LLUSER` login, password, and Login URL for Database Actions.*
 
@@ -55,31 +55,31 @@ Open SQL Worksheet as LLUSER before running the retail queries. Use it to run ea
 
 2. Select **Copy** for **2 - Password**.
 
-    ![Reservation Information dialog with the Copy button highlighted for the Password row](images/reservation-login-copy-password.svg " ")
+    ![Reservation Information dialog with the Copy button highlighted for the Password row](images/reservation-login-copy-password.png " ")
 
     *Figure 2: Copy the `LLUSER` password from the Reservation Information dialog.*
 
 3. Select **Open Link** for **3 - Login URL**.
 
-    ![Reservation Information dialog with the Open Link button highlighted for the Login URL row](images/reservation-login-open-link.svg " ")
+    ![Reservation Information dialog with the Open Link button highlighted for the Login URL row](images/reservation-login-open-link.png " ")
 
     *Figure 3: Use Open Link for the Login URL, then use the copied password to sign in as `LLUSER`.*
 
 4. On the Database Actions sign-in page, confirm that **Username** shows `LLUSER`, paste the password from the reservation information, and select **Sign in**.
 
-    ![Database Actions login screen showing LLUSER as the selected username](images/database-actions-login-main-user.svg " ")
+    ![Database Actions login screen showing LLUSER as the selected username](images/database-actions-login-main-user.png " ")
 
     *Figure 4: Sign in to Database Actions as `LLUSER` with the password from the reservation information.*
 
 5. In Database Actions, select **Development**, then select **SQL** from the tools menu.
 
-    ![Database Actions tools page with Development selected and SQL highlighted in the left tools menu](images/database-actions-development-sql.svg " ")
+    ![Database Actions tools page with Development selected and SQL highlighted in the left tools menu](images/database-actions-development-sql.png " ")
 
     *Figure 5: Open SQL from the Development tools menu.*
 
 6. Use the same SQL Worksheet pattern throughout the workshop.
 
-    ![Annotated SQL Worksheet showing the LLUSER dropdown, SQL editor, Run button, Navigator, and Query Result panel](images/sql-worksheet-orientation-retail.svg " ")
+    ![Annotated SQL Worksheet showing the LLUSER dropdown, SQL editor, Run button, Navigator, and Query Result panel](images/sql-worksheet-orientation-retail.png " ")
 
     *Figure 6: Use SQL Worksheet to confirm the active user, run each block as directed, and review its query result or script output.*
 
