@@ -39,7 +39,7 @@ Estimated Time: **5 minutes**
 
 4. Select **View Login Info** and keep the database credentials available for the next task.
 
-    ![Reservation Information dialog showing Terraform Outputs with Login, Password, and Login URL rows](images/reservation-login-info.svg " ")
+    ![Reservation Information dialog showing Terraform Outputs with Login, Password, and Login URL rows](images/reservation-login-info.png " ")
 
 ## Task 2: Open SQL Worksheet
 
@@ -47,19 +47,19 @@ Estimated Time: **5 minutes**
 
 2. Select **Copy** for **2 - Password**.
 
-    ![Reservation Information dialog with the Copy button highlighted for the Password row](images/reservation-login-copy-password.svg " ")
+    ![Reservation Information dialog with the Copy button highlighted for the Password row](images/reservation-login-copy-password.png " ")
 
 3. Select **Open Link** for **3 - Login URL**.
 
-    ![Reservation Information dialog with the Open Link button highlighted for the Login URL row](images/reservation-login-open-link.svg " ")
+    ![Reservation Information dialog with the Open Link button highlighted for the Login URL row](images/reservation-login-open-link.png " ")
 
 4. On the Database Actions sign-in page, confirm that **Username** shows `LLUSER`, paste the password from the reservation information, and select **Sign in**.
 
-    ![Database Actions login screen showing LLUSER as the selected username](images/database-actions-login-main-user.svg " ")
+    ![Database Actions login screen showing LLUSER as the selected username](images/database-actions-login-main-user.png " ")
 
 5. Before SQL Worksheet opens, select **Development**, then select **SQL** from the tools menu.
 
-    ![Database Actions tools page with Development selected and SQL highlighted in the left tools menu](images/database-actions-development-sql.svg " ")
+    ![Database Actions tools page with Development selected and SQL highlighted in the left tools menu](images/database-actions-development-sql.png " ")
 
 6. Follow these steps whenever you use SQL Worksheet during the workshop.
 
