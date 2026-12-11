@@ -30,11 +30,11 @@ In this lab, you will:
 
     ![Open the Create instance page in OCI Console](./images/lab-1-01-create-instance.png)
 
-2. Enter a name such as `discord-bot-host`. Choose the latest **Oracle Linux 9** image available. Node.js 24 is in the Oracle Linux 9.7 application stream, so use version 9.7 or newer. The example uses an Arm-based `VM.Standard.A1.Flex` shape. If your region has no A1 capacity, select another supported flexible shape and keep the same operating system version.
+2. Enter a name such as `discord-bot-host`. Choose the latest **Oracle Linux 9** image available. Node.js 24 is available on Oracle Linux 9.7 or newer. The example uses an Arm-based `VM.Standard.A1.Flex` shape. If your region has no A1 capacity, choose another compatible flexible shape.
 
     ![Select Oracle Linux 9 as the Compute image](./images/lab-1-02-select-oracle-linux.png)
 
-3. Set the shape to 2 OCPUs and 12 GB of memory. Review the estimated cost and confirm that the shape is available in your region before launching.
+3. For an Always Free `VM.Standard.A1.Flex` instance, set **2 OCPUs and 12 GB of memory**. If your regional capacity does not allow those values, select the maximum OCPU and memory values available to your tenancy. Lower-capacity instances could have memory issues during the workshop. 
 
     ![Choose the flexible Compute shape](./images/lab-1-03-select-compute-shape.png)
 
@@ -134,20 +134,18 @@ In this lab, you will:
 
     If you saved the key elsewhere, use its actual path. After connecting, verify that your prompt identifies the `opc` account on the Compute host.
 
-2. Install Nano and the ZIP utility.
+2. Install Node.js 24. The initial Node.js 24 Application Stream is available on Oracle Linux 9.7 and later. Install it directly with DNF; a module reset is not needed. See [Oracle Linux 9 Application Streams](https://docs.oracle.com/en/operating-systems/oracle-linux/product-lifecycle/ol9_application_streams.html).
 
     ```sh
     <copy>
-    sudo dnf install -y nano unzip
+    sudo dnf install -y nodejs
     </copy>
     ```
 
-3. Install the system Node.js 24 module.
+    If the installation completes successfully, verify Node.js and npm:
 
     ```sh
     <copy>
-    sudo dnf module reset -y nodejs
-    sudo dnf module install -y nodejs:24
     node --version
     npm --version
     command -v node
@@ -156,6 +154,17 @@ In this lab, you will:
 
     Confirm that Node reports version 24. Record the absolute path printed by `command -v node`; Lab 4's systemd `ExecStart` must use this path. Do not install Node through NVM because its path may not be available to the systemd service.
 
+    If DNF prints `Killed`, stop here; Node.js was not installed. Check memory and the kernel log:
+
+    ```sh
+    <copy>
+    free -h
+    sudo swapon --show
+    sudo journalctl -k -b --no-pager | grep -Ei 'out of memory|oom|killed process' | tail -20
+    </copy>
+    ```
+
+    If the kernel log confirms an out-of-memory event, verify the instance has the 2 OCPU and 12 GB shape specified in Task 1. If it does not, resize or recreate the instance to meet that minimum; extra swap is not a substitute for the required shape. If the instance already has the required shape and still reports an out-of-memory event, follow Oracle's [swap-file instructions](https://docs.oracle.com/en/operating-systems/oracle-linux/9/stordev/stordev-ImplementingSwapSpaces.html), then retry the install. If the log shows no out-of-memory event, check the instance shape and repository status before continuing.
 ## Task 3: Create Autonomous Database and Download the Wallet
 
 1. From within your Oracle Cloud environment, you will create an instance of the Autonomous AI Database service.
@@ -220,11 +229,11 @@ In this lab, you will:
 
     Allow SSH only from your workstation IP with `/32`. Keep port `3000` closed.
 
-2. Connect to the Compute host over SSH. Install Nginx and the text editor:
+2. Connect to the Compute host over SSH and install Nginx:
 
     ```sh
     <copy>
-    sudo dnf install -y nginx nano
+    sudo dnf install -y nginx
     </copy>
     ```
 
