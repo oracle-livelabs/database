@@ -12,3 +12,28 @@ env.sh
 **/validation-result.md
 **/validation-results.md
 **/workshop-details.md
+
+# macOS metadata
+.AppleDouble
+.LSOverride
+._*
+
+# Local secrets and environment settings
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Editor files and temporary files
+*.swp
+*.swo
+*~
+
+# Logs and generated development artifacts
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.terraform/
