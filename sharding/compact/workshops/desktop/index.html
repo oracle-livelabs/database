@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!--VERSION VERIFICATION - Do not change
+    version 26.4
+-->
 <html lang="en">
 
 <head>
@@ -8,12 +11,17 @@
     <meta name="description" content="Oracle LiveLabs gives you access to Oracle's products to run a wide variety of labs and workshops; allowing you to experience our best technology, live!">
     <title>Oracle LiveLabs</title>
 
-    <script src="https://livelabs.oracle.com/cdn/common/redwood-hol/js/jquery-1.11.0.min.js"></script>
-    <script src="https://livelabs.oracle.com/cdn/common/redwood-hol/js/jquery-ui-1.10.4.custom.js"></script>
-    <script src="https://livelabs.oracle.com/cdn/common/redwood-hol/js/main.min.js"></script>
-
-    <link rel="stylesheet" href="https://livelabs.oracle.com/cdn/common/redwood-hol/css/style.min.css" />
-    <link rel="shortcut icon" href="https://livelabs.oracle.com/cdn/common/redwood-hol/img/favicon.ico" />
+    <style>:where(.hol-Content-nav) { display: none; }</style>
+    <script>
+        const usePages = location.hostname.endsWith(".github.io");
+        const sharedRoot = (usePages ? "https://oracle-livelabs.github.io" : "https://livelabs.oracle.com/cdn") + "/common/redwood-hol/";
+        const style = document.createElement("link");
+        style.rel = "stylesheet";
+        style.href = sharedRoot + "css/style.26.min.css";
+        style.setAttribute("blocking", "render");
+        document.head.append(style);
+        document.head.append(Object.assign(document.createElement("script"), { src: sharedRoot + "js/main.26.min.js" }));
+    </script>
     
 </head>
 
@@ -21,12 +29,29 @@
     <header class="hol-Header" role="banner">
         <div class="hol-Header-wrap">
             <div class="hol-Header-logo"><span>Oracle LiveLabs</span></div>
-            <a href="https://livelabs.oracle.com" target="_blank" id="livelabs" title="Oracle LiveLabs"></a>
             <div class="hol-Header-actions">
-                <button id="openNav" class="hol-Header-button hol-Header-button--menu rightNav" aria-label="Open Menu"
-                    title="Open Menu">
-                    <span class="hol-Header-toggleIcon"></span>
+                <button id="openNav" class="hol-Header-button hol-Header-button--menu rightNav"
+                    aria-label="Show lab navigation" title="Show lab navigation" aria-controls="leftNav" aria-expanded="false">
+                    <svg class="hol-Header-panelIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <path d="M9 3v18"></path>
+                        <path class="hol-Header-panelIcon-open" d="m14 9 3 3-3 3"></path>
+                        <path class="hol-Header-panelIcon-close" d="m17 9-3 3 3 3"></path>
+                    </svg>
                 </button>
+            </div>
+            <div class="hol-Header-tools">
+                <button id="themeToggle" class="hol-Header-themeToggle" type="button"
+                    aria-label="Dark mode" title="Switch to dark mode" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path class="theme-icon-moon" d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5 8.5 8.5 0 1 0 20.5 14.4Z"></path>
+                        <g class="theme-icon-sun">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+                        </g>
+                    </svg>
+                </button>
+                <a href="https://livelabs.oracle.com" target="_blank" id="livelabs" title="Oracle LiveLabs" aria-label="Oracle LiveLabs"></a>
             </div>
         </div>
     </header>
@@ -37,24 +62,26 @@
         </div>
         <div id="contentBox">
             <main class="hol-Content" id="module-content"></main>
+            <nav class="hol-Content-nav" aria-label="Lab navigation">
+                <a class="hol-Footer-leftLink hide"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"></path></svg><span>Back</span></a>
+                <a class="hol-Footer-rightLink hide"><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"></path></svg></a>
+            </nav>
         </div>
     </div>
 
       <footer class="hol-Footer">
-        <a class="hol-Footer-topLink" href="#top">Return to Top</a>
         <div id="footer-banner"><div class="footer-row">
-          <div class="footer-content"><ul class="footer-links">
-              <li><a href="https://docs.oracle.com/pls/topic/lookup?ctx=en/legal&id=cpyr" target="_blank" aria-label="Open a new window to Oracle legal notices" data-lbl="copyright">© Oracle</a></li>
-              <li><a href="https://www.oracle.com/corporate/index.html" target="_blank" aria-label="Open a new window to learn more about oracle" data-lbl="about-oracle">About Oracle</a></li>
-              <li><a href="https://www.oracle.com/corporate/contact/" target="_blank" aria-label="Open a new window to contact oracle" data-lbl="contact-us">Contact Us</a></li>
-              <li class="footer-links-break"></li>
-              <li><a href="https://docs.oracle.com/en/browseall.html" target="_blank" aria-label="Open a new window to products a-z" data-lbl="products-a-z">Products A-Z</a></li>
-              <li><a href="https://www.oracle.com/legal/privacy/" target="_blank" aria-label="Open a new window to read more about Oracle terms of use and privacy" data-lbl="terms-of-use-and-privacy">Terms of Use & Privacy</a></li>
-              <li><a href="https://www.oracle.com/legal/privacy/privacy-policy.html#11" target="_blank" aria-label="Open a new window to read more about managing Oracle cookie preferences" data-lbl="cookie-preferences">Cookie Preferences</a></li>
-              <li><a href="https://www.oracle.com/legal/privacy/marketing-cloud-data-cloud-privacy-policy.html#adchoices" target="_blank" aria-label="Open a new window to ad choices" data-lbl="ad-choices">Ad Choices</a></li>
-              <li class="footer-links-break"></li><li class="last"><a href="https://docs.oracle.com/pls/topic/lookup?ctx=en/legal&id=cpyr" target="_blank" aria-label="Open a new window to Oracle legal notices" data-lbl="copyright">© Oracle</a></li>
-            </ul>
-          </div>
+          <div class="footer-content"><ul class="footer-links" aria-label="Oracle legal and company links">
+              <li><a href="https://www.oracle.com/legal/copyright.html" data-lbl="copyright">© Oracle</a></li>
+              <li><a href="https://www.oracle.com/legal/privacy/">Privacy</a> / <a href="https://www.oracle.com/legal/privacy/privacy-choices.html">Do Not Sell My Info</a></li>
+              <li><a href="https://www.oracle.com/legal/privacy/privacy-choices.html">Cookie Preferences</a></li>
+              <li><a href="https://www.oracle.com/legal/privacy/privacy-policy/#adchoices">Ad Choices</a></li>
+              <li><a href="https://www.oracle.com/corporate/careers/">Careers</a></li>
+              <li><a href="https://www.oracle.com/connect/">Subscribe to emails</a></li>
+              <li><a href="https://secure.ethicspoint.com/domain/media/en/gui/31053/index.html">Integrity Helpline</a></li>
+              <li><a href="https://www.oracle.com/corporate/resources/">Resources</a></li>
+              <li><a href="https://www.oracle.com/corporate/contact/">Contact Us</a></li>
+            </ul></div>
         </div>
       </div>
     </footer>
